@@ -1,25 +1,31 @@
-# One-off gate check: can a GitHub Actions runner read a District page?
+# One-off gate check: can a GitHub Actions runner read a ticketing page?
 # Run it by hand from the Actions tab. Delete once the real checker exists.
 name: gate-check
 on:
   workflow_dispatch:
+    inputs:
+      url:
+        description: Page to fetch
+        required: true
+        default: https://www.district.in/movies/coimbatore-movie-tickets
 
 jobs:
   fetch:
     runs-on: ubuntu-latest
     steps:
-      - name: Fetch one movie-city page
+      - name: Fetch one page
+        env:
+          URL: ${{ inputs.url }}
         run: |
-          url='https://www.district.in/movies/coimbatore-movie-tickets'
           status=$(curl -sL -m 30 -o page.html -w '%{http_code}' \
             -H 'User-Agent: Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36' \
-            -H 'Accept-Language: en-IN,en;q=0.9' "$url")
+            -H 'Accept-Language: en-IN,en;q=0.9' "$URL")
           size=$(wc -c < page.html)
           data=$(grep -c '__NEXT_DATA__' page.html || true)
-          blocked=$(grep -ciE 'attention required|just a moment|access denied|captcha' page.html || true)
-          echo "status=$status size=$size next_data=$data blocked_markers=$blocked"
-          if [ "$status" = "200" ] && [ "$data" -ge 1 ]; then
-            echo "PASS: runner can read District"
+          dune=$(grep -oi 'dune' page.html | wc -l)
+          echo "url=$URL status=$status size=$size next_data=$data dune_mentions=$dune"
+          if [ "$status" = "200" ] && [ "$size" -gt 50000 ]; then
+            echo "PASS: runner can read this page"
           else
-            echo "FAIL: runner cannot read District"; head -c 500 page.html; exit 1
+            echo "FAIL: runner cannot read this page"; head -c 400 page.html; exit 1
           fi
