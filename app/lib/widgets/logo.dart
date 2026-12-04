@@ -151,3 +151,32 @@ class NotifymeLogoPainter extends CustomPainter {
   @override
   bool shouldRepaint(NotifymeLogoPainter old) => old.style != style || old.swing != swing;
 }
+
+/// The brand name: "notify" + "me" in brand red, in bold, tight Manrope.
+/// Modern and movie-neutral on purpose (Cinzel is a movie display font).
+class Wordmark extends StatelessWidget {
+  const Wordmark({super.key, this.size = 24, this.color = BrandColors.text});
+  final double size;
+
+  /// Colour of "notify"; "me" is always brand red.
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    final style = TextStyle(
+      fontFamily: 'Manrope',
+      fontSize: size,
+      fontVariations: const [FontVariation('wght', 800)],
+      letterSpacing: -0.04 * size,
+      height: 1,
+      color: color,
+    );
+    return Text.rich(
+      TextSpan(children: [
+        const TextSpan(text: 'notify'),
+        TextSpan(text: 'me', style: style.copyWith(color: BrandColors.red)),
+      ]),
+      style: style,
+    );
+  }
+}

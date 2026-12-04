@@ -71,13 +71,13 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
                   child: NotifymeLogo(size: 104, swing: _swing),
                 ),
               ),
-              const SizedBox(height: 28),
+              const SizedBox(height: 26),
               Opacity(
                 opacity: _word.value,
-                child: Text(
-                  'NOTIFYME',
-                  // Letters settle from wide to their resting spacing.
-                  style: AppType.display(24, weight: 700, spacing: 8 + 6 * (1 - _word.value), color: BrandColors.text),
+                // Rises a few pixels into place as it fades in.
+                child: Transform.translate(
+                  offset: Offset(0, 8 * (1 - _word.value)),
+                  child: const Wordmark(size: 34),
                 ),
               ),
               const SizedBox(height: 10),

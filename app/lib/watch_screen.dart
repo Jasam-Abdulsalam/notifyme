@@ -112,7 +112,9 @@ class _WatchScreenState extends State<WatchScreen> {
                           children: [
                             _PrimaryButton(
                               label: _running ? 'Stop watching' : 'Start watching',
-                              filled: !_running,
+                              // Red while watching, so stopping reads as a deliberate action.
+                              color: _running ? BrandColors.red : m.accent,
+                              textColor: _running ? Colors.white : m.background,
                               onTap: _busy ? null : _toggle,
                             ),
                             const SizedBox(height: 10),
@@ -169,7 +171,7 @@ class _Brand extends StatelessWidget {
       children: [
         const NotifymeLogo(size: 26),
         const SizedBox(width: 10),
-        Text('NOTIFYME', style: AppType.display(13, weight: 700, spacing: 4, color: m.text.withValues(alpha: 0.8))),
+        Wordmark(size: 19, color: m.text),
       ],
     );
   }
@@ -424,32 +426,34 @@ class _ActivityList extends StatelessWidget {
 }
 
 class _PrimaryButton extends StatelessWidget {
-  const _PrimaryButton({required this.label, required this.filled, required this.onTap});
+  const _PrimaryButton({required this.label, required this.color, required this.textColor, required this.onTap});
   final String label;
-  final bool filled;
+  final Color color;
+  final Color textColor;
   final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
-    final m = MovieTheme.of(context);
     return Pressable(
       onTap: onTap,
+      // Colour and label cross-fade when switching Start <-> Stop.
       child: AnimatedContainer(
         duration: Motion.medium,
         curve: Motion.curve,
         height: 58,
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          color: filled ? m.accent : Colors.transparent,
+          color: color,
           borderRadius: BorderRadius.circular(29),
-          border: Border.all(color: filled ? m.accent : m.text.withValues(alpha: 0.3)),
-          boxShadow: filled
-              ? [BoxShadow(color: m.accent.withValues(alpha: 0.18), blurRadius: 20, offset: const Offset(0, 4))]
-              : null,
+          boxShadow: [BoxShadow(color: color.withValues(alpha: 0.22), blurRadius: 20, offset: const Offset(0, 4))],
         ),
-        child: Text(
-          label,
-          style: AppType.body(16, weight: 700, spacing: 0.4, color: filled ? m.background : m.text),
+        child: AnimatedSwitcher(
+          duration: Motion.medium,
+          child: Text(
+            label,
+            key: ValueKey(label),
+            style: AppType.body(16, weight: 700, spacing: 0.4, color: textColor),
+          ),
         ),
       ),
     );
