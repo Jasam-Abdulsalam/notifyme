@@ -27,34 +27,39 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> with ServiceUpdates {
   List<(WatchConfig, WatchState)>? _watches;
   bool _running = false;
-  bool _busy = false;
-  QuietHours _quiet = const QuietHours();
+  bool _toggling = false;
+  DailyHours _quiet = kQuietHours;
+  DailyHours _busy = kBusyHours;
 
   @override
   Future<void> refresh() async {
     final configs = await WatchStore.load();
     final watches = [for (final c in configs) (c, await WatchState.load(c.id))];
     final running = await WatchService.isRunning;
-    final quiet = await QuietHours.load();
+    final quiet = await DailyHours.load(kQuietHours);
+    final busy = await DailyHours.load(kBusyHours);
     if (mounted) {
       setState(() {
         _watches = watches;
         _running = running;
         _quiet = quiet;
+        _busy = busy;
       });
     }
   }
 
   Future<void> _toggle() async {
-    setState(() => _busy = true);
+    setState(() => _toggling = true);
     await toggleWatching(context, running: _running);
     await refresh();
-    if (mounted) setState(() => _busy = false);
+    if (mounted) setState(() => _toggling = false);
   }
 
-  Future<void> _setQuiet(QuietHours q) async {
-    setState(() => _quiet = q);
-    await q.save(); // the service reads it whenever a date opens
+  /// Saves quiet or busy hours; the service re-times its next check.
+  Future<void> _setHours(DailyHours h) async {
+    setState(() => h.key == kBusyHours.key ? _busy = h : _quiet = h);
+    await h.save();
+    WatchService.scheduleChanged();
   }
 
   Future<void> _add() async {
@@ -97,7 +102,7 @@ class _HomeScreenState extends State<HomeScreen> with ServiceUpdates {
                           // Red while watching, so stopping reads as a deliberate action.
                           color: _running ? BrandColors.red : m.text,
                           textColor: _running ? Colors.white : m.background,
-                          onTap: _busy || (watches.isEmpty && !_running) ? null : _toggle,
+                          onTap: _toggling || (watches.isEmpty && !_running) ? null : _toggle,
                         ),
                         if (_running) ...[
                           const SizedBox(height: 12),
@@ -129,7 +134,35 @@ class _HomeScreenState extends State<HomeScreen> with ServiceUpdates {
                     ),
                   ),
                   const SizedBox(height: 36),
-                  reveal(4, Section(label: 'QUIET HOURS', child: _QuietHoursCard(quiet: _quiet, onChanged: _setQuiet))),
+                  reveal(
+                    4,
+                    Section(
+                      label: 'BUSY HOURS',
+                      child: _HoursCard(
+                        hours: _busy,
+                        about: 'When your theatre usually opens new dates. Checks every 10 minutes then, '
+                            'instead of 20.',
+                        fromHelp: 'Busy from',
+                        untilHelp: 'Busy until',
+                        onChanged: _setHours,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 28),
+                  reveal(
+                    5,
+                    Section(
+                      label: 'QUIET HOURS',
+                      child: _HoursCard(
+                        hours: _quiet,
+                        about: 'At night, a date opening shows a silent notification, and the alarm rings when '
+                            'quiet hours end. Checks slow to once an hour.',
+                        fromHelp: 'Quiet from',
+                        untilHelp: 'Quiet until',
+                        onChanged: _setHours,
+                      ),
+                    ),
+                  ),
                 ],
               ),
       ),
@@ -160,7 +193,9 @@ class _HomeScreenState extends State<HomeScreen> with ServiceUpdates {
     }
     return StatusCard(
       title: checking ? 'Checking BookMyShow…' : 'Watching $count',
-      subtitle: 'Every 20 minutes, quietly in the background.',
+      subtitle: _busy.on
+          ? 'Every 20 minutes, every 10 in busy hours.'
+          : 'Every 20 minutes, quietly in the background.',
       dotColor: m.accent,
       alive: true,
     );
@@ -301,11 +336,20 @@ class _EmptyState extends StatelessWidget {
   }
 }
 
-/// Quiet hours on/off and their times. Checks keep running; alarms wait.
-class _QuietHoursCard extends StatelessWidget {
-  const _QuietHoursCard({required this.quiet, required this.onChanged});
-  final QuietHours quiet;
-  final ValueChanged<QuietHours> onChanged;
+/// A daily period (busy or quiet hours): on/off, what it does, and its times.
+class _HoursCard extends StatelessWidget {
+  const _HoursCard({
+    required this.hours,
+    required this.about,
+    required this.fromHelp,
+    required this.untilHelp,
+    required this.onChanged,
+  });
+  final DailyHours hours;
+  final String about;
+  final String fromHelp;
+  final String untilHelp;
+  final ValueChanged<DailyHours> onChanged;
 
   @override
   Widget build(BuildContext context) {
@@ -319,34 +363,34 @@ class _QuietHoursCard extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  quiet.on ? 'On' : 'Off',
+                  hours.on ? 'On' : 'Off',
                   style: AppType.body(17, weight: 650, color: m.text),
                 ),
               ),
               Switch(
-                value: quiet.on,
+                value: hours.on,
                 activeThumbColor: m.background,
                 activeTrackColor: m.text,
-                onChanged: (on) => onChanged(quiet.copyWith(on: on)),
+                onChanged: (on) => onChanged(hours.copyWith(on: on)),
               ),
             ],
           ),
           Text(
-            'At night, a date opening shows a silent notification, and the alarm rings when quiet hours end.',
+            about,
             style: AppType.body(13, color: m.muted),
           ),
           AnimatedSize(
             duration: Motion.medium,
             curve: Motion.curve,
             alignment: Alignment.topLeft,
-            child: quiet.on
+            child: hours.on
                 ? Padding(
                     padding: const EdgeInsets.only(top: 12),
                     child: TimeFilterPills.single(
-                      window: quiet.window,
-                      fromHelp: 'Quiet from',
-                      untilHelp: 'Quiet until',
-                      onChanged: (w) => onChanged(quiet.copyWith(window: w)),
+                      window: hours.window,
+                      fromHelp: fromHelp,
+                      untilHelp: untilHelp,
+                      onChanged: (w) => onChanged(hours.copyWith(window: w)),
                     ),
                   )
                 : const SizedBox(width: double.infinity),

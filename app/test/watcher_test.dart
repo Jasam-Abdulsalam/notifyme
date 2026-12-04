@@ -225,7 +225,7 @@ void main() {
   });
 
   group('quiet hours (11 PM to 7 AM)', () {
-    Future<void> quietOn() => const QuietHours(on: true).save();
+    Future<void> quietOn() => kQuietHours.copyWith(on: true).save();
 
     test('silent at night, then rings when quiet hours end', () async {
       await quietOn();

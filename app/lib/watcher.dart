@@ -104,7 +104,7 @@ class Watcher {
   /// Rings the alarms held back during quiet hours, once they're over.
   Future<void> ringHeldAlarms() async {
     final held = await _prefs.getStringList(_pendingKey) ?? const [];
-    if (held.isEmpty || (await QuietHours.load()).isQuiet(_clock())) return;
+    if (held.isEmpty || (await DailyHours.load(kQuietHours)).covers(_clock())) return;
     await _prefs.remove(_pendingKey);
     for (final payload in held) {
       final alarm = BookingAlarm.fromPayload(payload);
@@ -214,7 +214,7 @@ class Watcher {
       rings: config.alertStyle == AlertStyle.alarm,
       isTest: test,
     );
-    final quiet = !test && (await QuietHours.load()).isQuiet(_clock());
+    final quiet = !test && (await DailyHours.load(kQuietHours)).covers(_clock());
     await notifier.showBooking(alarm, quiet: quiet);
     if (quiet && alarm.rings) {
       final held = await _prefs.getStringList(_pendingKey) ?? const [];

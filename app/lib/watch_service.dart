@@ -4,6 +4,7 @@ import 'package:wake_alarm/wake_alarm.dart';
 
 import 'alert_notifier.dart';
 import 'bms_page_reader.dart';
+import 'filters.dart';
 import 'watch_state.dart';
 import 'watch_store.dart';
 import 'watcher.dart';
@@ -11,11 +12,14 @@ import 'watcher.dart';
 /// The background service: keeps running when the app is closed, behind a
 /// silent "notifyme is watching" notification, and checks every saved watch.
 ///
-/// Battery: the phone is NOT kept awake. A [WakeAlarm] wakes it every
-/// [checkEvery], the service checks the watches one after another, then
-/// releases the wake lock so the phone can sleep again.
+/// Battery: the phone is NOT kept awake. A [WakeAlarm] wakes it for each
+/// check (timed by [CheckSchedule]: faster in busy hours, slower in quiet
+/// hours), the service checks the watches one after another, then releases
+/// the wake lock so the phone can sleep again.
 class WatchService {
-  static const checkEvery = Duration(minutes: 20);
+  /// The normal interval; also the alarm's fallback if the service never
+  /// sets the next time itself.
+  static const checkEvery = CheckSchedule.normal;
 
   /// How often the service looks at the clock. Cheap: it only compares times.
   /// While the phone sleeps these ticks pause; the alarm wakes it in time.
@@ -98,11 +102,14 @@ class WatchService {
   /// A newly added watch gets checked straight away.
   static void watchesChanged() => _send(_Command.reload, null);
 
+  /// Busy or quiet hours changed: re-time the next check.
+  static void scheduleChanged() => _send(_Command.reschedule, null);
+
   static void _send(_Command command, String? watchId) =>
       FlutterForegroundTask.sendDataToTask({'cmd': command.name, 'id': watchId});
 }
 
-enum _Command { check, simulate, reload }
+enum _Command { check, simulate, reload, reschedule }
 
 /// Entry point of the background service. Must be a top-level function.
 @pragma('vm:entry-point')
@@ -151,9 +158,28 @@ class _WatchTaskHandler extends TaskHandler {
         if (id != null) _runRound(manual: true, onlyId: id, simulateOpen: true, keepSchedule: true);
       case _Command.reload:
         _reload();
+      case _Command.reschedule:
+        _reschedule();
       case null:
         break;
     }
+  }
+
+  /// The next check time after [from], per the busy and quiet hours settings.
+  Future<DateTime> _nextCheckAfter(DateTime from) async => CheckSchedule.nextAfter(
+        from,
+        quiet: await DailyHours.load(kQuietHours),
+        busyHours: await DailyHours.load(kBusyHours),
+      );
+
+  Future<void> _reschedule() async {
+    _nextDue = await _nextCheckAfter(_lastRound ?? DateTime.now());
+    // Already due (e.g. busy hours shortened the wait): the next tick runs it.
+    await WakeAlarm.scheduleAt(_nextDue.isAfter(DateTime.now()) ? _nextDue : DateTime.now().add(const Duration(minutes: 1)));
+    for (final watcher in _watchers.values) {
+      await watcher.setNextCheck(_nextDue);
+    }
+    _publish();
   }
 
   Future<void> _reload() async {
@@ -197,8 +223,10 @@ class _WatchTaskHandler extends TaskHandler {
     try {
       if (!keepSchedule) {
         await _syncWatchers();
-        _nextDue = DateTime.now().add(_every);
         _lastRound = DateTime.now();
+        _nextDue = await _nextCheckAfter(_lastRound!);
+        // Replaces the alarm's fallback (one normal interval) with the real time.
+        await WakeAlarm.scheduleAt(_nextDue);
         for (final watcher in _watchers.values) {
           await watcher.setNextCheck(_nextDue);
         }

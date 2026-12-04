@@ -35,6 +35,11 @@ class WakeAlarmPlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
                 WakeAlarm.start(context, intervalMs)
                 result.success(null)
             }
+            "scheduleAt" -> {
+                val atMs = (call.argument<Number>("atMs") ?: 0).toLong()
+                WakeAlarm.scheduleAt(context, atMs)
+                result.success(null)
+            }
             "stop" -> {
                 WakeAlarm.stop(context)
                 result.success(null)
@@ -62,6 +67,10 @@ class WakeAlarmPlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
  * Repeating wake-up alarm. Each alarm takes a wake lock (so the phone stays
  * awake while the check runs) and schedules the next alarm. Android only
  * offers one-shot "while idle" alarms, so each alarm schedules the next.
+ *
+ * The next alarm is first set one interval ahead, as a fallback; the app then
+ * usually moves it with [scheduleAt] (e.g. sooner in busy hours, later at
+ * night). If the app never does, the chain carries on at the interval.
  */
 object WakeAlarm {
     private const val PREFS = "wake_alarm"
@@ -81,6 +90,12 @@ object WakeAlarm {
         prefs(context).edit().remove(KEY_INTERVAL).apply()
         alarmManager(context).cancel(pendingIntent(context))
         releaseWakeLock()
+    }
+
+    /** Moves the next alarm to [atMs] (wall-clock millis). Does nothing once stopped. */
+    fun scheduleAt(context: Context, atMs: Long) {
+        if (prefs(context).getLong(KEY_INTERVAL, 0L) <= 0) return
+        setAlarm(context, atMs)
     }
 
     fun canScheduleExact(context: Context): Boolean =
@@ -110,8 +125,11 @@ object WakeAlarm {
         wakeLock = null
     }
 
-    private fun scheduleNext(context: Context, intervalMs: Long) {
-        val at = System.currentTimeMillis() + intervalMs
+    private fun scheduleNext(context: Context, intervalMs: Long) =
+        setAlarm(context, System.currentTimeMillis() + intervalMs)
+
+    /** One pending alarm at most: the same PendingIntent replaces any earlier one. */
+    private fun setAlarm(context: Context, at: Long) {
         val am = alarmManager(context)
         if (canScheduleExact(context)) {
             am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pendingIntent(context))

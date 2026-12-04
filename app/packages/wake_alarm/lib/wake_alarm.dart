@@ -12,6 +12,11 @@ class WakeAlarm {
   static Future<void> start(Duration every) =>
       _channel.invokeMethod('start', {'intervalMs': every.inMilliseconds});
 
+  /// Moves the next wake-up to [at] (e.g. sooner in busy hours). Until the
+  /// next call, the alarm after that falls back to the [start] interval.
+  static Future<void> scheduleAt(DateTime at) =>
+      _channel.invokeMethod('scheduleAt', {'atMs': at.millisecondsSinceEpoch});
+
   static Future<void> stop() => _channel.invokeMethod('stop');
 
   /// Call when the check is done, so the phone can go back to sleep.

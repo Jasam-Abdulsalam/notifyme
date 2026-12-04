@@ -37,36 +37,85 @@ class TimeWindow {
   int get hashCode => Object.hash(from, until);
 }
 
-/// When alarms shouldn't ring (the user is asleep). Checks still run; an
-/// opening shows a silent notification and the alarm rings when quiet hours
-/// end. One setting for the whole app.
-class QuietHours {
-  const QuietHours({this.on = false, this.window = const TimeWindow(23 * 60, 7 * 60)});
+/// An app-wide daily period that can be switched on, e.g. quiet hours
+/// (11 PM to 7 AM) or busy hours (10 AM to 1 PM). Saved under [key].
+class DailyHours {
+  const DailyHours(this.key, {this.on = false, required this.window});
+  final String key;
   final bool on;
 
-  /// Quiet from [TimeWindow.from] until (not including) [TimeWindow.until].
+  /// From [TimeWindow.from] until (not including) [TimeWindow.until].
   final TimeWindow window;
 
-  bool isQuiet(DateTime now) {
+  /// Switched on and [now] is inside the window.
+  bool covers(DateTime now) {
     if (!on) return false;
     final m = minutesOf(now);
     final w = window;
     return w.from <= w.until ? m >= w.from && m < w.until : m >= w.from || m < w.until;
   }
 
-  QuietHours copyWith({bool? on, TimeWindow? window}) => QuietHours(on: on ?? this.on, window: window ?? this.window);
+  DailyHours copyWith({bool? on, TimeWindow? window}) =>
+      DailyHours(key, on: on ?? this.on, window: window ?? this.window);
 
   static SharedPreferencesAsync get _prefs => SharedPreferencesAsync();
-  static const _key = 'quiet_hours';
 
-  static Future<QuietHours> load() async {
-    final raw = await _prefs.getString(_key);
-    if (raw == null) return const QuietHours();
+  /// The saved setting, or [defaults] if never changed.
+  static Future<DailyHours> load(DailyHours defaults) async {
+    final raw = await _prefs.getString(defaults.key);
+    if (raw == null) return defaults;
     final j = jsonDecode(raw) as Map<String, dynamic>;
-    return QuietHours(on: j['on'] as bool? ?? false, window: TimeWindow.fromJson(j['window']) ?? const QuietHours().window);
+    return defaults.copyWith(on: j['on'] as bool? ?? false, window: TimeWindow.fromJson(j['window']));
   }
 
-  Future<void> save() => _prefs.setString(_key, jsonEncode({'on': on, 'window': window.toJson()}));
+  Future<void> save() => _prefs.setString(key, jsonEncode({'on': on, 'window': window.toJson()}));
+}
+
+/// When alarms shouldn't ring (the user is asleep). Checks still run (but
+/// slower); an opening shows a silent notification and the alarm rings when
+/// quiet hours end.
+const kQuietHours = DailyHours('quiet_hours', window: TimeWindow(23 * 60, 7 * 60));
+
+/// When theatres usually open new dates: checks run more often.
+const kBusyHours = DailyHours('busy_hours', window: TimeWindow(10 * 60, 13 * 60));
+
+/// How often to check, by time of day.
+abstract final class CheckSchedule {
+  static const normal = Duration(minutes: 20);
+
+  /// Busy hours. Not lower: more page loads make BookMyShow's block page likelier.
+  static const busy = Duration(minutes: 10);
+
+  /// Quiet hours: alarms wait for morning anyway, so checking slowly costs nothing.
+  static const night = Duration(minutes: 60);
+
+  /// A period boundary closer than this isn't worth an extra check.
+  static const _minGap = Duration(minutes: 5);
+
+  static Duration intervalAt(DateTime t, {required DailyHours quiet, required DailyHours busyHours}) =>
+      quiet.covers(t) ? night : (busyHours.covers(t) ? busy : normal);
+
+  /// When to check next after a check at [now]: one interval later, or
+  /// sooner if busy hours start or quiet hours end before then (so busy
+  /// hours get their fast checks from the start, and an alarm held for the
+  /// night rings right as quiet hours end).
+  static DateTime nextAfter(DateTime now, {required DailyHours quiet, required DailyHours busyHours}) {
+    var next = now.add(intervalAt(now, quiet: quiet, busyHours: busyHours));
+    final boundaries = [
+      if (busyHours.on) busyHours.window.from,
+      if (quiet.on) quiet.window.until,
+    ];
+    for (final minute in boundaries) {
+      final at = _nextOccurrence(now, minute);
+      if (at.isBefore(next) && at.difference(now) >= _minGap) next = at;
+    }
+    return next;
+  }
+
+  static DateTime _nextOccurrence(DateTime now, DayMinutes minute) {
+    final today = DateTime(now.year, now.month, now.day, minute ~/ 60, minute % 60);
+    return today.isAfter(now) ? today : DateTime(now.year, now.month, now.day + 1, minute ~/ 60, minute % 60);
+  }
 }
 
 /// Reads one theatre's show times out of a date page's text lines.
