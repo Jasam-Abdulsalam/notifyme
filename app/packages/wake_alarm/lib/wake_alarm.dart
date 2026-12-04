@@ -2,7 +2,7 @@ import 'package:flutter/services.dart';
 
 /// An Android alarm that wakes the phone every [start] interval and keeps it
 /// awake just long enough for a check (until [releaseWakeLock], or at most
-/// 4 minutes). Between alarms the phone can sleep normally.
+/// 10 minutes). Between alarms the phone can sleep normally.
 ///
 /// Works from any isolate, including a background service's.
 class WakeAlarm {

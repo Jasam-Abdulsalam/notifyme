@@ -8,6 +8,7 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 class BookingAlarm {
   const BookingAlarm({
     required this.id,
+    required this.watchId,
     required this.dateLabel,
     required this.movie,
     required this.theatre,
@@ -16,6 +17,9 @@ class BookingAlarm {
   });
 
   final int id;
+
+  /// Which watch it's for (the alarm screen uses that watch's look).
+  final String watchId;
 
   /// e.g. "21 DEC"
   final String dateLabel;
@@ -30,11 +34,23 @@ class BookingAlarm {
   /// From the "Test alarm" button, not a real opening.
   final bool isTest;
 
+  /// Notification id: stable per watch and date, so the same opening never
+  /// shows twice and Stop can cancel it.
+  static int idFor(String watchId, String dateKey) {
+    // Own hash: String.hashCode isn't guaranteed to be the same across runs.
+    var h = 0;
+    for (final c in watchId.codeUnits) {
+      h = (h * 31 + c) & 0x7FFF;
+    }
+    return h * 10000 + int.parse(dateKey.substring(4)); // …MMdd
+  }
+
   String get title => '${isTest ? '🧪 TEST: ' : '🎬 '}$dateLabel is open!';
   String get body => '$movie at $theatre. Book now!';
 
   String toPayload() => jsonEncode({
         'id': id,
+        'watchId': watchId,
         'dateLabel': dateLabel,
         'movie': movie,
         'theatre': theatre,
@@ -48,6 +64,7 @@ class BookingAlarm {
       final j = jsonDecode(payload) as Map<String, dynamic>;
       return BookingAlarm(
         id: j['id'] as int,
+        watchId: j['watchId'] as String? ?? '',
         dateLabel: j['dateLabel'] as String,
         movie: j['movie'] as String,
         theatre: j['theatre'] as String,
@@ -113,6 +130,27 @@ class AlertNotifier {
           ),
         ),
       );
+
+  /// A date opened: rings like an alarm ([ring]) or shows a loud normal
+  /// notification. Tapping either opens the booking screen.
+  Future<void> showBooking(BookingAlarm alarm, {required bool ring}) => ring
+      ? showAlarm(alarm)
+      : plugin.show(
+          id: alarm.id,
+          title: alarm.title,
+          body: alarm.body,
+          payload: alarm.toPayload(),
+          notificationDetails: const NotificationDetails(
+            android: AndroidNotificationDetails(
+              'booking_open',
+              'Booking open',
+              channelDescription: 'A watched date opened (watches set to notification)',
+              importance: Importance.max,
+              priority: Priority.high,
+              category: AndroidNotificationCategory.event,
+            ),
+          ),
+        );
 
   /// Ordinary notification, for problems (checks failing, stopped).
   Future<void> show(String title, String body) => plugin.show(

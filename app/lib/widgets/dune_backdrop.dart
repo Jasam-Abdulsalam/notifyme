@@ -6,19 +6,40 @@ import '../theme/movie_theme.dart';
 
 /// Layered dune silhouettes across the bottom of the screen, with a faint
 /// warm haze on the horizon and a slow glint of light drifting along the
-/// front ridge. One cheap repaint per frame; nothing else moves.
-class DuneBackdrop extends StatefulWidget {
+/// front ridge. One cheap repaint per frame; nothing else moves. Draws
+/// nothing for a look without dunes ([MovieTheme.dunes] empty).
+class DuneBackdrop extends StatelessWidget {
   const DuneBackdrop({super.key, this.heightFactor = 0.34});
 
   /// Share of the screen height the dunes take.
   final double heightFactor;
 
   @override
-  State<DuneBackdrop> createState() => _DuneBackdropState();
+  Widget build(BuildContext context) {
+    final theme = MovieTheme.of(context);
+    // A look without dunes gets nothing, not even the glint's animation.
+    if (theme.dunes.isEmpty) return const SizedBox.shrink();
+    return _Dunes(theme: theme, heightFactor: heightFactor);
+  }
 }
 
-class _DuneBackdropState extends State<DuneBackdrop> with SingleTickerProviderStateMixin {
-  late final _glint = AnimationController(vsync: this, duration: const Duration(seconds: 9))..repeat();
+class _Dunes extends StatefulWidget {
+  const _Dunes({required this.theme, required this.heightFactor});
+  final MovieTheme theme;
+  final double heightFactor;
+
+  @override
+  State<_Dunes> createState() => _DunesState();
+}
+
+class _DunesState extends State<_Dunes> with SingleTickerProviderStateMixin {
+  late final AnimationController _glint;
+
+  @override
+  void initState() {
+    super.initState();
+    _glint = AnimationController(vsync: this, duration: const Duration(seconds: 9))..repeat();
+  }
 
   @override
   void dispose() {
@@ -28,14 +49,13 @@ class _DuneBackdropState extends State<DuneBackdrop> with SingleTickerProviderSt
 
   @override
   Widget build(BuildContext context) {
-    final theme = MovieTheme.of(context);
     return IgnorePointer(
       child: RepaintBoundary(
         child: FractionallySizedBox(
           heightFactor: widget.heightFactor,
           widthFactor: 1,
           alignment: Alignment.bottomCenter,
-          child: CustomPaint(painter: _DunePainter(theme, _glint)),
+          child: CustomPaint(painter: _DunePainter(widget.theme, _glint)),
         ),
       ),
     );
@@ -140,5 +160,5 @@ class _DunePainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_DunePainter old) => old.theme != theme;
+  bool shouldRepaint(_DunePainter old) => old.theme != theme || old.glint != glint;
 }

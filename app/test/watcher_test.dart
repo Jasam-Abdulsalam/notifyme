@@ -34,8 +34,14 @@ class FakeReader implements BmsPageReader {
 class FakeNotifier implements AlertNotifier {
   final alarms = <BookingAlarm>[];
 
+  /// Whether each alert in [alarms] rang (alarm style) or was a notification.
+  final rang = <bool>[];
+
   @override
-  Future<void> showAlarm(BookingAlarm alarm) async => alarms.add(alarm);
+  Future<void> showBooking(BookingAlarm alarm, {required bool ring}) async {
+    alarms.add(alarm);
+    rang.add(ring);
+  }
 
   @override
   Future<void> show(String title, String body) async {}
@@ -51,8 +57,10 @@ void main() {
   late FakeReader reader;
   late FakeNotifier notifier;
 
-  Future<Watcher> newWatcher() async {
-    final w = Watcher(config: kDuneAtBroadway, reader: reader, notifier: notifier, onChanged: (_) {});
+  final dec21 = BookingAlarm.idFor(kDuneAtBroadway.id, '20261221');
+
+  Future<Watcher> newWatcher([WatchConfig config = kDuneAtBroadway]) async {
+    final w = Watcher(config: config, reader: reader, notifier: notifier, onChanged: (_) {});
     await w.load();
     return w;
   }
@@ -76,7 +84,7 @@ void main() {
     reader.open.add('20261221');
     reader.theatreOn.add('20261221');
     await w.runCheck();
-    expect(notifier.alarms.map((a) => a.id), [1221]);
+    expect(notifier.alarms.map((a) => a.id), [dec21]);
 
     await w.runCheck(); // still open: no second alarm
     expect(notifier.alarms, hasLength(1));
@@ -92,14 +100,14 @@ void main() {
 
     reader.theatreOn.add('20261221');
     await w.runCheck();
-    expect(notifier.alarms.map((a) => a.id), [1221]);
+    expect(notifier.alarms.map((a) => a.id), [dec21]);
   });
 
   test('simulation rings a TEST alarm and does not block the real one', () async {
     final w = await newWatcher();
     await w.runCheck(manual: true, simulateOpen: true);
     expect(notifier.alarms.single.title, contains('TEST'));
-    expect(notifier.alarms.single.id, 1221); // first closed date
+    expect(notifier.alarms.single.id, dec21); // first closed date
 
     reader.open.add('20261221');
     reader.theatreOn.add('20261221');
@@ -114,4 +122,34 @@ void main() {
     await restarted.runCheck();
     expect(notifier.alarms, isEmpty);
   });
+
+  test('alert style: alarm rings, notification does not', () async {
+    final alarm = await newWatcher();
+    final quiet = await newWatcher(
+      kDuneAtBroadway.copyWith(alertStyle: AlertStyle.notification).withId('quiet'),
+    );
+    await alarm.runCheck(manual: true);
+    await quiet.runCheck(manual: true);
+
+    reader.open.add('20261221');
+    reader.theatreOn.add('20261221');
+    await alarm.runCheck();
+    await quiet.runCheck();
+    expect(notifier.rang, [true, false]);
+    expect(notifier.alarms.map((a) => a.watchId), [kDuneAtBroadway.id, 'quiet']);
+    expect(notifier.alarms.first.id, isNot(notifier.alarms.last.id));
+  });
+
+  test('watches keep separate seen dates', () async {
+    await (await newWatcher()).runCheck(manual: true);
+    reader.open.add('20261221');
+    reader.theatreOn.add('20261221');
+    // A new watch takes its own baseline instead of alerting for 21 Dec.
+    await (await newWatcher(kDuneAtBroadway.withId('other'))).runCheck(manual: true);
+    expect(notifier.alarms, isEmpty);
+  });
+}
+
+extension on WatchConfig {
+  WatchConfig withId(String id) => WatchConfig.fromJson({...toJson(), 'id': id});
 }

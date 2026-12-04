@@ -16,10 +16,13 @@ class LogEntry {
       LogEntry(j['m'] as String, DateTime.parse(j['t'] as String));
 }
 
-/// Everything the screen shows. The background service writes it after
-/// every change; the screen reads it. Saved on the phone, so it survives
-/// the app being closed.
+/// Everything the screens show about one watch. The background service
+/// writes it after every change; the screens read it. Saved on the phone per
+/// watch id, so it survives the app being closed.
 class WatchState {
+  WatchState(this.watchId);
+
+  final String watchId;
   WatchStatus status = WatchStatus.waiting;
   String? stopReason;
   DateTime? lastCheck;
@@ -27,21 +30,23 @@ class WatchState {
   List<DateCell> dates = [];
   List<LogEntry> log = [];
 
-  /// One line for the silent "watching" notification.
-  String get summary {
-    if (status == WatchStatus.stopped) return 'Stopped: open the app';
-    final open = dates.where((d) => d.open).toList();
-    final upTo = open.isEmpty ? '' : ' · open up to ${open.last.shortLabel}';
-    return lastCheck == null ? 'Starting…' : 'Last check ${formatTime(lastCheck!)}$upTo';
+  List<DateCell> get openDates => dates.where((d) => d.open).toList();
+
+  /// "Open up to 20 DEC", or why it isn't.
+  String get datesSummary {
+    if (status == WatchStatus.stopped) return 'Paused: check BookMyShow yourself';
+    if (lastCheck == null) return 'Waiting for the first check';
+    final open = openDates;
+    return open.isEmpty ? 'No dates open yet' : 'Open up to ${open.last.shortLabel}';
   }
 
   // Not cached, so the screen and the background service always see each other's writes.
   static SharedPreferencesAsync get _prefs => SharedPreferencesAsync();
-  static const _key = 'watch_state';
+  static String keyFor(String watchId) => 'watch_state:$watchId';
 
-  static Future<WatchState> load() async {
-    final raw = await _prefs.getString(_key);
-    final s = WatchState();
+  static Future<WatchState> load(String watchId) async {
+    final raw = await _prefs.getString(keyFor(watchId));
+    final s = WatchState(watchId);
     if (raw == null) return s;
     final j = jsonDecode(raw) as Map<String, dynamic>;
     return s
@@ -54,7 +59,7 @@ class WatchState {
   }
 
   Future<void> save() => _prefs.setString(
-        _key,
+        keyFor(watchId),
         jsonEncode({
           'status': status.name,
           'stopReason': stopReason,

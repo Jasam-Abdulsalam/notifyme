@@ -1,0 +1,272 @@
+import 'package:flutter/material.dart';
+
+import 'add_watch_screen.dart';
+import 'theme/app_theme.dart';
+import 'theme/movie_theme.dart';
+import 'watch_config.dart';
+import 'watch_detail_screen.dart';
+import 'watch_service.dart';
+import 'watch_state.dart';
+import 'watch_store.dart';
+import 'widgets/common.dart';
+import 'widgets/logo.dart';
+import 'widgets/motion.dart';
+
+/// The list of watches, and the one switch for background watching. Uses
+/// the movie-neutral brand look; each watch's own look is on its screen.
+class HomeScreen extends StatefulWidget {
+  const HomeScreen({super.key});
+
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> with ServiceUpdates {
+  List<(WatchConfig, WatchState)>? _watches;
+  bool _running = false;
+  bool _busy = false;
+
+  @override
+  Future<void> refresh() async {
+    final configs = await WatchStore.load();
+    final watches = [for (final c in configs) (c, await WatchState.load(c.id))];
+    final running = await WatchService.isRunning;
+    if (mounted) {
+      setState(() {
+        _watches = watches;
+        _running = running;
+      });
+    }
+  }
+
+  Future<void> _toggle() async {
+    setState(() => _busy = true);
+    await toggleWatching(context, running: _running);
+    await refresh();
+    if (mounted) setState(() => _busy = false);
+  }
+
+  Future<void> _add() async {
+    await Navigator.of(context).push(MaterialPageRoute<bool>(builder: (_) => const AddWatchScreen()));
+    await refresh();
+  }
+
+  Future<void> _open(WatchConfig config) async {
+    await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => WatchDetailScreen(config: config)));
+    await refresh();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final m = MovieTheme.of(context);
+    final watches = _watches;
+
+    return Scaffold(
+      body: SafeArea(
+        child: watches == null
+            ? const SizedBox.shrink()
+            : ListView(
+                padding: const EdgeInsets.fromLTRB(24, 16, 24, 48),
+                children: [
+                  reveal(0, const _Brand()),
+                  const SizedBox(height: 36),
+                  reveal(1, _overview(context, watches)),
+                  const SizedBox(height: 16),
+                  reveal(
+                    2,
+                    Column(
+                      children: [
+                        PrimaryButton(
+                          label: _running ? 'Stop watching' : 'Start watching',
+                          // Red while watching, so stopping reads as a deliberate action.
+                          color: _running ? BrandColors.red : m.text,
+                          textColor: _running ? Colors.white : m.background,
+                          onTap: _busy || (watches.isEmpty && !_running) ? null : _toggle,
+                        ),
+                        if (_running) ...[
+                          const SizedBox(height: 12),
+                          Text(
+                            'You can close the app. Checks keep running quietly.',
+                            textAlign: TextAlign.center,
+                            style: AppType.body(12, color: m.muted),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 36),
+                  reveal(
+                    3,
+                    Section(
+                      label: 'WATCHING',
+                      child: Column(
+                        children: [
+                          if (watches.isEmpty) const _EmptyState(),
+                          for (final (config, state) in watches) ...[
+                            _WatchCard(config: config, state: state, running: _running, onTap: () => _open(config)),
+                            const SizedBox(height: 10),
+                          ],
+                          const SizedBox(height: 4),
+                          GhostButton(icon: Icons.add_rounded, label: 'Add a watch', onTap: _add),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+      ),
+    );
+  }
+
+  Widget _overview(BuildContext context, List<(WatchConfig, WatchState)> watches) {
+    final m = MovieTheme.of(context);
+    final paused = watches.where((w) => w.$2.status == WatchStatus.stopped).length;
+    final checking = watches.any((w) => w.$2.status == WatchStatus.checking);
+    final count = watches.length == 1 ? '1 movie' : '${watches.length} movies';
+
+    if (!_running) {
+      return StatusCard(
+        title: 'Not watching',
+        subtitle: watches.isEmpty ? 'Add a movie to watch, then tap Start.' : 'Tap Start to check $count every 20 minutes.',
+        dotColor: m.muted,
+        alive: false,
+      );
+    }
+    if (paused > 0) {
+      return StatusCard(
+        title: '$paused paused',
+        subtitle: 'BookMyShow blocked a check. Open the watch and tap Check now.',
+        dotColor: StatusCard.pausedColor,
+        alive: false,
+      );
+    }
+    return StatusCard(
+      title: checking ? 'Checking BookMyShow…' : 'Watching $count',
+      subtitle: 'Every 20 minutes, quietly in the background.',
+      dotColor: m.accent,
+      alive: true,
+    );
+  }
+}
+
+class _Brand extends StatelessWidget {
+  const _Brand();
+
+  @override
+  Widget build(BuildContext context) {
+    final m = MovieTheme.of(context);
+    return Row(
+      children: [
+        const NotifymeLogo(size: 26),
+        const SizedBox(width: 10),
+        Wordmark(size: 19, color: m.text),
+      ],
+    );
+  }
+}
+
+/// One watch in the list, with a touch of its own look (accent and title font).
+class _WatchCard extends StatelessWidget {
+  const _WatchCard({required this.config, required this.state, required this.running, required this.onTap});
+  final WatchConfig config;
+  final WatchState state;
+  final bool running;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final m = MovieTheme.of(context);
+    final own = config.theme;
+    final paused = state.status == WatchStatus.stopped;
+    final dot = paused ? StatusCard.pausedColor : (running ? own.accent : m.muted);
+
+    return Pressable(
+      onTap: onTap,
+      child: Panel(
+        padding: const EdgeInsets.fromLTRB(10, 14, 14, 16),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            BreathingDot(color: dot, active: running && !paused),
+            const SizedBox(width: 6),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const SizedBox(height: 1),
+                  Text(
+                    config.movieTitle,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppType.display(17, weight: 700, spacing: 0.6, color: m.text, family: own.displayFont),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    [if (config.format.isNotEmpty) config.format, config.theatreName].join(' · '),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppType.body(13, color: m.text.withValues(alpha: 0.7)),
+                  ),
+                  const SizedBox(height: 8),
+                  Row(
+                    children: [
+                      Icon(
+                        config.alertStyle == AlertStyle.alarm ? Icons.alarm_rounded : Icons.notifications_none_rounded,
+                        size: 14,
+                        color: m.muted,
+                      ),
+                      const SizedBox(width: 6),
+                      Expanded(
+                        child: AnimatedSwitcher(
+                          duration: Motion.medium,
+                          layoutBuilder: (current, previous) =>
+                              Stack(alignment: Alignment.centerLeft, children: [...previous, ?current]),
+                          child: Text(
+                            state.datesSummary,
+                            key: ValueKey(state.datesSummary),
+                            style: AppType.body(12.5, color: m.muted),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.only(top: 4),
+              child: Icon(Icons.chevron_right_rounded, color: m.muted),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _EmptyState extends StatelessWidget {
+  const _EmptyState();
+
+  @override
+  Widget build(BuildContext context) {
+    final m = MovieTheme.of(context);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 14),
+      child: Panel(
+        padding: const EdgeInsets.all(20),
+        child: Row(
+          children: [
+            Icon(Icons.local_movies_outlined, color: m.muted),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Text(
+                'Nothing yet. Add a movie you\'re waiting to book, and notifyme will tell you when a new date opens.',
+                style: AppType.body(13.5, color: m.muted),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

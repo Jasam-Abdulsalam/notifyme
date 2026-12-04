@@ -5,15 +5,14 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'alarm_screen.dart';
 import 'alert_notifier.dart';
 import 'splash_screen.dart';
+import 'home_screen.dart';
 import 'theme/app_theme.dart';
-import 'watch_config.dart';
-import 'watch_screen.dart';
+import 'theme/movie_theme.dart';
 import 'watch_service.dart';
+import 'watch_store.dart';
 
 final _navigator = GlobalKey<NavigatorState>();
 final _notifier = AlertNotifier();
-
-const _config = kDuneAtBroadway;
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -33,13 +32,14 @@ Future<void> main() async {
   final launchedByAlarm = (launch?.didNotificationLaunchApp ?? false) &&
       BookingAlarm.fromPayload(launch!.notificationResponse?.payload) != null;
 
-  const watch = WatchScreen(config: _config);
+  const home = HomeScreen();
   runApp(MaterialApp(
     title: 'notifyme',
     debugShowCheckedModeBanner: false,
     navigatorKey: _navigator,
-    theme: buildAppTheme(_config.theme),
-    home: launchedByAlarm ? watch : const SplashScreen(next: watch),
+    // The app's own look is the movie-neutral brand; each watch's screens use its own.
+    theme: buildAppTheme(kCinemaTheme),
+    home: launchedByAlarm ? home : const SplashScreen(next: home),
   ));
 
   if (launchedByAlarm) {
@@ -53,12 +53,17 @@ void _onNotificationTap(NotificationResponse response) {
   _showAlarm(response);
 }
 
-void _showAlarm(NotificationResponse? response) {
+Future<void> _showAlarm(NotificationResponse? response) async {
   final alarm = BookingAlarm.fromPayload(response?.payload);
   if (alarm == null) return; // a normal notification: just open the app
+  // In the watch's own look (the brand look if the watch was removed since).
+  final theme = (await WatchStore.find(alarm.watchId))?.theme ?? kCinemaTheme;
   _navigator.currentState?.push(PageRouteBuilder<void>(
     transitionDuration: const Duration(milliseconds: 400),
-    pageBuilder: (_, _, _) => AlarmScreen(alarm: alarm, notifier: _notifier),
+    pageBuilder: (_, _, _) => Theme(
+      data: buildAppTheme(theme),
+      child: AlarmScreen(alarm: alarm, notifier: _notifier),
+    ),
     transitionsBuilder: (_, animation, _, child) => FadeTransition(opacity: animation, child: child),
   ));
 }

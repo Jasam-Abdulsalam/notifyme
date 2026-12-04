@@ -67,8 +67,8 @@ object WakeAlarm {
     private const val PREFS = "wake_alarm"
     private const val KEY_INTERVAL = "interval_ms"
 
-    /** Safety net: the wake lock is always released after this, even if the check never reports back. */
-    private const val MAX_AWAKE_MS = 4 * 60 * 1000L
+    /** Safety net: the wake lock is always released after this, even if the checks never report back. Room for several watches (each ~20-60 s). */
+    private const val MAX_AWAKE_MS = 10 * 60 * 1000L
 
     private var wakeLock: PowerManager.WakeLock? = null
 

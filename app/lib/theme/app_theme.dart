@@ -11,8 +11,17 @@ abstract final class AppType {
   static const _display = 'Cinzel';
   static const _body = 'Manrope';
 
-  static TextStyle display(double size, {double weight = 600, double spacing = 1.2, Color? color}) => TextStyle(
-        fontFamily: _display,
+  /// Titles and big dates. Pass the watch's `MovieTheme.displayFont` so each
+  /// movie keeps its own lettering (defaults to Cinzel).
+  static TextStyle display(
+    double size, {
+    double weight = 600,
+    double spacing = 1.2,
+    Color? color,
+    String? family,
+  }) =>
+      TextStyle(
+        fontFamily: family ?? _display,
         fontSize: size,
         fontVariations: [FontVariation.weight(weight)],
         letterSpacing: spacing,

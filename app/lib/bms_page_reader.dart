@@ -124,7 +124,8 @@ class BmsPageReader {
   const isDateCell = (e) => /^(MON|TUE|WED|THU|FRI|SAT|SUN) \\d{1,2} [A-Z]{3}\$/i.test(norm(e.innerText));
   const all = [...document.querySelectorAll('body *')].filter(isDateCell);
   const cells = all.filter((e) => !all.some((o) => o !== e && e.contains(o)));
-  const text = document.body ? document.body.innerText : '';
+  // Whitespace collapsed, like the theatre names the add-watch screen saves.
+  const text = norm(document.body ? document.body.innerText : '');
   const page = (document.title + ' ' + text).toLowerCase();
   return JSON.stringify({
     url: location.href,

@@ -86,9 +86,9 @@ class _AlarmScreenState extends State<AlarmScreen> with SingleTickerProviderStat
                     delay: const Duration(milliseconds: 120),
                     child: Column(
                       children: [
-                        Text(parts.first, style: AppType.display(120, weight: 700, spacing: 2, color: m.text)),
+                        Text(parts.first, style: AppType.display(120, weight: 700, spacing: 2, color: m.text, family: m.displayFont)),
                         if (parts.length > 1)
-                          Text(parts[1], style: AppType.display(28, weight: 600, spacing: 14, color: m.text)),
+                          Text(parts[1], style: AppType.display(28, weight: 600, spacing: 14, color: m.text, family: m.displayFont)),
                       ],
                     ),
                   ),
@@ -100,7 +100,7 @@ class _AlarmScreenState extends State<AlarmScreen> with SingleTickerProviderStat
                         Text(
                           alarm.movie.toUpperCase(),
                           textAlign: TextAlign.center,
-                          style: AppType.display(16, weight: 600, spacing: 3, color: m.text.withValues(alpha: 0.85)),
+                          style: AppType.display(16, weight: 600, spacing: 3, color: m.text.withValues(alpha: 0.85), family: m.displayFont),
                         ),
                         const SizedBox(height: 8),
                         Text(
@@ -154,8 +154,11 @@ class _AlarmButton extends StatelessWidget {
               ? [BoxShadow(color: m.accent.withValues(alpha: 0.22), blurRadius: 22, offset: const Offset(0, 4))]
               : null,
         ),
-        child: Text(label, style: AppType.body(17, weight: 700, color: filled ? m.background : m.text)),
+        child: Text(label, style: AppType.body(17, weight: 700, color: filled ? _onAccent(m) : m.text)),
       ),
     );
   }
 }
+
+/// Text on the accent colour: dark on a light accent (desert orange), white on a deep one (cinema red).
+Color _onAccent(MovieTheme m) => m.accent.computeLuminance() > 0.2 ? m.background : Colors.white;

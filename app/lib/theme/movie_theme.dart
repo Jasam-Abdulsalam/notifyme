@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-/// The look of a watched movie: colours for the screens and the drawn
-/// dunes. Lives with the watch config, so each movie can have its own look.
+/// The look of a watched movie: colours, title font and drawn art. Chosen
+/// per watch (WatchConfig.themeId), so each movie can have its own look.
 /// Read it in widgets with `MovieTheme.of(context)`.
 @immutable
 class MovieTheme extends ThemeExtension<MovieTheme> {
@@ -11,7 +11,8 @@ class MovieTheme extends ThemeExtension<MovieTheme> {
     required this.text,
     required this.muted,
     required this.accent,
-    required this.dunes,
+    required this.displayFont,
+    this.dunes = const [],
   });
 
   /// Screen background (near-black for the desert-night look).
@@ -29,7 +30,10 @@ class MovieTheme extends ThemeExtension<MovieTheme> {
   /// The one bright colour: status dot, primary button, alarm glow.
   final Color accent;
 
-  /// Dune layers, back to front.
+  /// Font family for titles and big dates (a bundled variable font).
+  final String displayFont;
+
+  /// Dune layers, back to front. Empty: no drawn dunes.
   final List<Color> dunes;
 
   Color get hairline => text.withValues(alpha: 0.10);
@@ -43,6 +47,7 @@ class MovieTheme extends ThemeExtension<MovieTheme> {
     Color? text,
     Color? muted,
     Color? accent,
+    String? displayFont,
     List<Color>? dunes,
   }) =>
       MovieTheme(
@@ -51,6 +56,7 @@ class MovieTheme extends ThemeExtension<MovieTheme> {
         text: text ?? this.text,
         muted: muted ?? this.muted,
         accent: accent ?? this.accent,
+        displayFont: displayFont ?? this.displayFont,
         dunes: dunes ?? this.dunes,
       );
 
@@ -65,5 +71,25 @@ const kDesertNightTheme = MovieTheme(
   text: Color(0xFFEADBC4),
   muted: Color(0xFF8A7A66),
   accent: Color(0xFFE0782F),
+  displayFont: 'Cinzel',
   dunes: [Color(0xFF1C150F), Color(0xFF261C13), Color(0xFF322418)],
 );
+
+/// Neutral cinema look: the brand's black and red with a modern bold sans.
+/// Default for new watches; also the app's own (home screen) look.
+const kCinemaTheme = MovieTheme(
+  background: Color(0xFF0B0B0D),
+  surface: Color(0xFF161618),
+  text: Color(0xFFF4F1EC),
+  muted: Color(0xFF8E8A86),
+  accent: Color(0xFFE5323B),
+  displayFont: 'Manrope',
+);
+
+const kDefaultThemeId = 'cinema';
+
+/// Looks a watch can use, by id (the id is what gets saved).
+const kMovieThemes = {
+  'cinema': (name: 'Cinema', theme: kCinemaTheme),
+  'desert': (name: 'Desert night', theme: kDesertNightTheme),
+};

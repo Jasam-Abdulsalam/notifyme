@@ -5,9 +5,11 @@ import 'alert_notifier.dart';
 import 'bms_page_reader.dart';
 import 'watch_config.dart';
 import 'watch_state.dart';
+import 'watch_store.dart';
 
-/// One check of the page, and what to do about the result. Runs inside the
-/// background service; the service decides when to call [runCheck].
+/// Checks one watch, and decides what to do about the result. Runs inside
+/// the background service (one Watcher per watch); the service decides when
+/// to call [runCheck].
 class Watcher {
   Watcher({
     required this.config,
@@ -16,7 +18,8 @@ class Watcher {
     required this.onChanged,
   });
 
-  final WatchConfig config;
+  /// Replaced by the service when the user edits the watch (e.g. alert style).
+  WatchConfig config;
   final BmsPageReader reader;
   final AlertNotifier notifier;
 
@@ -28,7 +31,6 @@ class Watcher {
   /// Dates already open when watching started, or already alerted. Saved on
   /// the phone, so restarting doesn't re-alert for them.
   Set<String> _seen = {};
-  static const _seenKey = 'seen_open_dates';
   static SharedPreferencesAsync get _prefs => SharedPreferencesAsync();
 
   bool _checking = false;
@@ -37,8 +39,8 @@ class Watcher {
   bool get isStopped => state.status == WatchStatus.stopped;
 
   Future<void> load() async {
-    state = await WatchState.load();
-    _seen = (await _prefs.getStringList(_seenKey) ?? []).toSet();
+    state = await WatchState.load(config.id);
+    _seen = (await _prefs.getStringList(WatchStore.seenKeyFor(config.id)) ?? []).toSet();
   }
 
   /// A scheduled check is skipped while stopped; [manual] (the "Check now"
@@ -62,7 +64,7 @@ class Watcher {
       _failuresInARow++;
       _log('Check failed: $e');
       if (_failuresInARow == 3) {
-        await notifier.show('notifyme: checks failing', '3 checks in a row failed. Last error: $e');
+        await notifier.show('notifyme: checks failing', '${config.label}: 3 checks in a row failed. Last error: $e');
       }
     }
 
@@ -135,14 +137,19 @@ class Watcher {
     await _ringAlarm(date, test: true);
   }
 
-  Future<void> _ringAlarm(DateCell date, {bool test = false}) => notifier.showAlarm(BookingAlarm(
-        id: int.parse(date.dateKey.substring(4)), // e.g. 1221: one alarm per date
-        dateLabel: date.shortLabel,
-        movie: config.label,
-        theatre: config.theatreName,
-        url: config.urlFor(date.dateKey).toString(),
-        isTest: test,
-      ));
+  /// Rings or notifies, depending on the watch's alert style.
+  Future<void> _ringAlarm(DateCell date, {bool test = false}) => notifier.showBooking(
+        BookingAlarm(
+          id: BookingAlarm.idFor(config.id, date.dateKey),
+          watchId: config.id,
+          dateLabel: date.shortLabel,
+          movie: config.label,
+          theatre: config.theatreName,
+          url: config.urlFor(date.dateKey).toString(),
+          isTest: test,
+        ),
+        ring: config.alertStyle == AlertStyle.alarm,
+      );
 
   /// Open the page on the earliest seen date that hasn't passed, so the
   /// URL stays valid as days go by.
@@ -159,14 +166,14 @@ class Watcher {
       ..stopReason = reason;
     _log('Stopped: $reason');
     await notifier.show(
-      'notifyme stopped checking',
+      'notifyme paused ${config.movieTitle}',
       '$reason Please check BookMyShow yourself, then tap "Check now" in the app.',
     );
   }
 
   Future<void> _saveSeen(Set<String> dates) async {
     _seen = dates;
-    await _prefs.setStringList(_seenKey, dates.toList()..sort());
+    await _prefs.setStringList(WatchStore.seenKeyFor(config.id), dates.toList()..sort());
   }
 
   String _labels(List<DateCell> dates) =>
