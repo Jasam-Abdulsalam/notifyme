@@ -13,6 +13,7 @@ import 'widgets/common.dart';
 import 'widgets/filter_controls.dart';
 import 'widgets/logo.dart';
 import 'widgets/motion.dart';
+import 'widgets/welcome.dart';
 
 /// The list of watches, and the one switch for background watching. Uses
 /// the movie-neutral brand look; each watch's own look is on its screen.
@@ -70,6 +71,11 @@ class _HomeScreenState extends State<HomeScreen> with ServiceUpdates {
   Widget build(BuildContext context) {
     final m = MovieTheme.of(context);
     final watches = _watches;
+    // No watches yet: a welcome that explains the app. (If every watch is
+    // removed while watching, the normal screen stays so Stop is reachable.)
+    if (watches != null && watches.isEmpty && !_running) {
+      return Scaffold(body: SafeArea(child: Welcome(onAdd: _add)));
+    }
 
     return Scaffold(
       body: SafeArea(
@@ -139,7 +145,7 @@ class _HomeScreenState extends State<HomeScreen> with ServiceUpdates {
     if (!_running) {
       return StatusCard(
         title: 'Not watching',
-        subtitle: watches.isEmpty ? 'Add a movie to watch, then tap Start.' : 'Tap Start to check $count every 20 minutes.',
+        subtitle: watches.isEmpty ? 'Add a movie you\'re waiting to book to get started.' : 'Tap Start to check $count every 20 minutes.',
         dotColor: m.muted,
         alive: false,
       );
@@ -284,7 +290,7 @@ class _EmptyState extends StatelessWidget {
             const SizedBox(width: 14),
             Expanded(
               child: Text(
-                'Nothing yet. Add a movie you\'re waiting to book, and notifyme will tell you when a new date opens.',
+                'Nothing yet. Tap Add a watch, open the movie on BookMyShow, and notifyme will tell you when a new date opens.',
                 style: AppType.body(13.5, color: m.muted),
               ),
             ),
