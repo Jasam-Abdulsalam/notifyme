@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'filters.dart';
 import 'theme/app_theme.dart';
 import 'theme/movie_theme.dart';
 import 'watch_config.dart';
@@ -8,6 +9,7 @@ import 'watch_state.dart';
 import 'watch_store.dart';
 import 'widgets/common.dart';
 import 'widgets/dune_backdrop.dart';
+import 'widgets/filter_controls.dart';
 import 'widgets/motion.dart';
 
 /// One watch: its status, dates and activity, plus its settings. Uses the
@@ -149,6 +151,29 @@ class _WatchDetailScreenState extends State<WatchDetailScreen> with ServiceUpdat
                       reveal(
                         4,
                         Section(
+                          label: 'ONLY ALERT FOR',
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              DateFilterPills(
+                                dates: _config.onlyDates,
+                                onChanged: (v) => _edit(_config.copyWith(onlyDates: v)),
+                              ),
+                              const SizedBox(height: 10),
+                              TimeFilterPills(
+                                window: _config.showsBetween,
+                                onChanged: (v) => _edit(_config.copyWith(showsBetween: () => v)),
+                              ),
+                              const SizedBox(height: 12),
+                              Text(_filterSummary(_config), style: AppType.body(12.5, color: m.muted)),
+                            ],
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 28),
+                      reveal(
+                        4,
+                        Section(
                           label: 'ALERT ME WITH',
                           child: ChoicePills<AlertStyle>(
                             options: const {AlertStyle.alarm: 'Alarm', AlertStyle.notification: 'Notification'},
@@ -187,6 +212,13 @@ class _WatchDetailScreenState extends State<WatchDetailScreen> with ServiceUpdat
       ),
     );
   }
+}
+
+/// e.g. "Alerts when 23 DEC opens with a show 6:00 PM – 10:30 PM."
+String _filterSummary(WatchConfig c) {
+  final dates = c.onlyDates.isEmpty ? 'any new date' : c.onlyDates.map(dateKeyLabel).join(', ');
+  final time = c.showsBetween == null ? '' : ' with a show ${c.showsBetween!.label}';
+  return 'Alerts when $dates opens at ${c.theatreName}$time.';
 }
 
 /// Movie title, split at ":" so the main name can be big: "DUNE" / "PART THREE".

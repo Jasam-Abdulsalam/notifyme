@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'alert_notifier.dart';
 import 'watch_config.dart';
 import 'watch_state.dart';
 
@@ -13,6 +14,9 @@ class WatchStore {
 
   /// Where a watch's "already seen" dates are kept (written by Watcher).
   static String seenKeyFor(String watchId) => 'seen_open_dates:$watchId';
+
+  /// Alarms held back during quiet hours (written by Watcher).
+  static String pendingKeyFor(String watchId) => 'pending_alarms:$watchId';
 
   // Keys from before the app supported several watches.
   static const _legacyStateKey = 'watch_state';
@@ -42,11 +46,24 @@ class WatchStore {
   static Future<void> update(WatchConfig watch) async =>
       save([for (final w in await load()) w.id == watch.id ? watch : w]);
 
+  /// The user has seen this alert (opened it from a quiet-hours
+  /// notification), so don't ring it again when quiet hours end.
+  static Future<void> dropHeldAlarm(String watchId, int alarmId) async {
+    final key = pendingKeyFor(watchId);
+    final held = await _prefs.getStringList(key);
+    if (held == null) return;
+    await _prefs.setStringList(key, [
+      for (final p in held)
+        if (BookingAlarm.fromPayload(p)?.id != alarmId) p,
+    ]);
+  }
+
   /// Removes the watch and everything saved for it.
   static Future<void> remove(String id) async {
     await save([for (final w in await load()) if (w.id != id) w]);
     await _prefs.remove(WatchState.keyFor(id));
     await _prefs.remove(seenKeyFor(id));
+    await _prefs.remove(pendingKeyFor(id));
   }
 
   /// First run of this version: an install that was watching Dune keeps that

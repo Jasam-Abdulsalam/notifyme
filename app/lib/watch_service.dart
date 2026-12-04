@@ -205,6 +205,7 @@ class _WatchTaskHandler extends TaskHandler {
       }
       for (final watcher in [..._watchers.values]) {
         if (onlyId != null && watcher.config.id != onlyId) continue;
+        await watcher.ringHeldAlarms(); // quiet hours may have ended
         await watcher.runCheck(manual: manual, simulateOpen: simulateOpen);
       }
     } finally {

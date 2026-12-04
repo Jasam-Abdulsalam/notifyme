@@ -5,6 +5,8 @@ import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:flutter/widgets.dart' show Size;
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 
+import 'filters.dart';
+
 /// One date cell from BookMyShow's date strip.
 class DateCell {
   const DateCell({required this.dateKey, required this.label, required this.open});
@@ -33,6 +35,7 @@ class PageSnapshot {
     required this.blocked,
     required this.theatreFound,
     required this.dates,
+    this.showtimes = const [],
   });
 
   final String url;
@@ -41,6 +44,10 @@ class PageSnapshot {
   final bool blocked;
   final bool theatreFound;
   final List<DateCell> dates;
+
+  /// Show times listed for the theatre on this page (minutes after midnight).
+  /// Empty if none or if they couldn't be read.
+  final List<DayMinutes> showtimes;
 
   List<DateCell> get openDates => dates.where((d) => d.open).toList();
 }
@@ -99,6 +106,7 @@ class BmsPageReader {
         url: data['url'] as String? ?? url.toString(),
         blocked: data['blocked'] == true,
         theatreFound: data['theatre'] == true,
+        showtimes: Showtimes.atTheatre([for (final l in data['lines'] as List? ?? const []) l as String], theatreName),
         dates: [
           for (final d in (data['dates'] as List? ?? []))
             if (toDateKey(d['text'] as String, startYear, startMonth) case final key?)
@@ -124,14 +132,16 @@ class BmsPageReader {
   const isDateCell = (e) => /^(MON|TUE|WED|THU|FRI|SAT|SUN) \\d{1,2} [A-Z]{3}\$/i.test(norm(e.innerText));
   const all = [...document.querySelectorAll('body *')].filter(isDateCell);
   const cells = all.filter((e) => !all.some((o) => o !== e && e.contains(o)));
+  const raw = document.body ? document.body.innerText : '';
   // Whitespace collapsed, like the theatre names the add-watch screen saves.
-  const text = norm(document.body ? document.body.innerText : '');
+  const text = norm(raw);
   const page = (document.title + ' ' + text).toLowerCase();
   return JSON.stringify({
     url: location.href,
     blocked: ['attention required', 'you have been blocked', 'just a moment', 'verify you are human']
       .some((s) => page.includes(s)),
     theatre: text.toLowerCase().includes(${jsonEncode(theatreName.toLowerCase())}),
+    lines: raw.split('\\n').map(norm).filter((l) => l.length > 0 && l.length < 90).slice(0, 1500),
     dates: cells.map((e) => ({
       text: norm(e.innerText),
       closed: getComputedStyle(e).cursor === 'not-allowed',

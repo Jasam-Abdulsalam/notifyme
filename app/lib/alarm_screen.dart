@@ -108,6 +108,25 @@ class _AlarmScreenState extends State<AlarmScreen> with SingleTickerProviderStat
                           textAlign: TextAlign.center,
                           style: AppType.body(15, color: m.muted),
                         ),
+                        if (alarm.times.isNotEmpty) ...[
+                          const SizedBox(height: 18),
+                          Wrap(
+                            alignment: WrapAlignment.center,
+                            spacing: 8,
+                            runSpacing: 8,
+                            children: [
+                              for (final t in alarm.times)
+                                Container(
+                                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                                  decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(10),
+                                    border: Border.all(color: m.accent.withValues(alpha: 0.6)),
+                                  ),
+                                  child: Text(t, style: AppType.body(14, weight: 700, color: m.text, tabular: true)),
+                                ),
+                            ],
+                          ),
+                        ],
                       ],
                     ),
                   ),
@@ -118,7 +137,7 @@ class _AlarmScreenState extends State<AlarmScreen> with SingleTickerProviderStat
                       children: [
                         _AlarmButton(label: 'Book on BookMyShow', filled: true, onTap: _book),
                         const SizedBox(height: 12),
-                        _AlarmButton(label: 'Stop alarm', filled: false, onTap: _stop),
+                        _AlarmButton(label: alarm.rings ? 'Stop alarm' : 'Close', filled: false, onTap: _stop),
                       ],
                     ),
                   ),

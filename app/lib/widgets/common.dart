@@ -354,6 +354,46 @@ class GhostButton extends StatelessWidget {
   }
 }
 
+/// A rounded option button: filled when [selected].
+class Pill extends StatelessWidget {
+  const Pill({super.key, required this.label, required this.onTap, this.selected = false, this.icon});
+  final String label;
+  final VoidCallback? onTap;
+  final bool selected;
+
+  /// Shown after the label, e.g. a close icon on a removable choice.
+  final IconData? icon;
+
+  @override
+  Widget build(BuildContext context) {
+    final m = MovieTheme.of(context);
+    final fg = selected ? m.background : m.text;
+    return Pressable(
+      onTap: onTap,
+      child: AnimatedContainer(
+        duration: Motion.medium,
+        curve: Motion.curve,
+        padding: EdgeInsets.fromLTRB(16, 10, icon == null ? 16 : 12, 10),
+        decoration: BoxDecoration(
+          color: selected ? m.text : m.surface.withValues(alpha: 0.6),
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: selected ? m.text : m.hairline),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(label, style: AppType.body(13.5, weight: 600, color: fg, tabular: true)),
+            if (icon != null) ...[
+              const SizedBox(width: 6),
+              Icon(icon, size: 16, color: fg.withValues(alpha: 0.7)),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 /// A row of pill options; the selected one is filled. Used for settings.
 class ChoicePills<T> extends StatelessWidget {
   const ChoicePills({super.key, required this.options, required this.selected, required this.onSelected});
@@ -362,33 +402,14 @@ class ChoicePills<T> extends StatelessWidget {
   final ValueChanged<T> onSelected;
 
   @override
-  Widget build(BuildContext context) {
-    final m = MovieTheme.of(context);
-    return Wrap(
-      spacing: 8,
-      runSpacing: 8,
-      children: [
-        for (final MapEntry(key: value, value: label) in options.entries)
-          Pressable(
-            onTap: () => onSelected(value),
-            child: AnimatedContainer(
-              duration: Motion.medium,
-              curve: Motion.curve,
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-              decoration: BoxDecoration(
-                color: value == selected ? m.text : m.surface.withValues(alpha: 0.6),
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: value == selected ? m.text : m.hairline),
-              ),
-              child: Text(
-                label,
-                style: AppType.body(13.5, weight: 600, color: value == selected ? m.background : m.text),
-              ),
-            ),
-          ),
-      ],
-    );
-  }
+  Widget build(BuildContext context) => Wrap(
+        spacing: 8,
+        runSpacing: 8,
+        children: [
+          for (final MapEntry(key: value, value: label) in options.entries)
+            Pill(label: label, selected: value == selected, onTap: () => onSelected(value)),
+        ],
+      );
 }
 
 /// Shared "Start watching" handling: shows why the service didn't start.

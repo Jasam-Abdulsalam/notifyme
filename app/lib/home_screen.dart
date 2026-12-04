@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'add_watch_screen.dart';
+import 'filters.dart';
 import 'theme/app_theme.dart';
 import 'theme/movie_theme.dart';
 import 'watch_config.dart';
@@ -9,6 +10,7 @@ import 'watch_service.dart';
 import 'watch_state.dart';
 import 'watch_store.dart';
 import 'widgets/common.dart';
+import 'widgets/filter_controls.dart';
 import 'widgets/logo.dart';
 import 'widgets/motion.dart';
 
@@ -25,16 +27,19 @@ class _HomeScreenState extends State<HomeScreen> with ServiceUpdates {
   List<(WatchConfig, WatchState)>? _watches;
   bool _running = false;
   bool _busy = false;
+  QuietHours _quiet = const QuietHours();
 
   @override
   Future<void> refresh() async {
     final configs = await WatchStore.load();
     final watches = [for (final c in configs) (c, await WatchState.load(c.id))];
     final running = await WatchService.isRunning;
+    final quiet = await QuietHours.load();
     if (mounted) {
       setState(() {
         _watches = watches;
         _running = running;
+        _quiet = quiet;
       });
     }
   }
@@ -44,6 +49,11 @@ class _HomeScreenState extends State<HomeScreen> with ServiceUpdates {
     await toggleWatching(context, running: _running);
     await refresh();
     if (mounted) setState(() => _busy = false);
+  }
+
+  Future<void> _setQuiet(QuietHours q) async {
+    setState(() => _quiet = q);
+    await q.save(); // the service reads it whenever a date opens
   }
 
   Future<void> _add() async {
@@ -112,6 +122,8 @@ class _HomeScreenState extends State<HomeScreen> with ServiceUpdates {
                       ),
                     ),
                   ),
+                  const SizedBox(height: 36),
+                  reveal(4, Section(label: 'QUIET HOURS', child: _QuietHoursCard(quiet: _quiet, onChanged: _setQuiet))),
                 ],
               ),
       ),
@@ -207,6 +219,18 @@ class _WatchCard extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: AppType.body(13, color: m.text.withValues(alpha: 0.7)),
                   ),
+                  if (config.onlyDates.isNotEmpty || config.showsBetween != null) ...[
+                    const SizedBox(height: 4),
+                    Text(
+                      [
+                        if (config.onlyDates.isNotEmpty) 'Only ${config.onlyDates.map(dateKeyLabel).join(', ')}',
+                        if (config.showsBetween != null) config.showsBetween!.label,
+                      ].join(' · '),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppType.body(12.5, weight: 600, color: own.accent, tabular: true),
+                    ),
+                  ],
                   const SizedBox(height: 8),
                   Row(
                     children: [
@@ -266,6 +290,62 @@ class _EmptyState extends StatelessWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// Quiet hours on/off and their times. Checks keep running; alarms wait.
+class _QuietHoursCard extends StatelessWidget {
+  const _QuietHoursCard({required this.quiet, required this.onChanged});
+  final QuietHours quiet;
+  final ValueChanged<QuietHours> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final m = MovieTheme.of(context);
+    return Panel(
+      padding: const EdgeInsets.fromLTRB(18, 14, 12, 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  quiet.on ? 'On' : 'Off',
+                  style: AppType.body(17, weight: 650, color: m.text),
+                ),
+              ),
+              Switch(
+                value: quiet.on,
+                activeThumbColor: m.background,
+                activeTrackColor: m.text,
+                onChanged: (on) => onChanged(quiet.copyWith(on: on)),
+              ),
+            ],
+          ),
+          Text(
+            'At night, a date opening shows a silent notification, and the alarm rings when quiet hours end.',
+            style: AppType.body(13, color: m.muted),
+          ),
+          AnimatedSize(
+            duration: Motion.medium,
+            curve: Motion.curve,
+            alignment: Alignment.topLeft,
+            child: quiet.on
+                ? Padding(
+                    padding: const EdgeInsets.only(top: 12),
+                    child: TimeFilterPills.single(
+                      window: quiet.window,
+                      fromHelp: 'Quiet from',
+                      untilHelp: 'Quiet until',
+                      onChanged: (w) => onChanged(quiet.copyWith(window: w)),
+                    ),
+                  )
+                : const SizedBox(width: double.infinity),
+          ),
+        ],
       ),
     );
   }

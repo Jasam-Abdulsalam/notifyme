@@ -1,3 +1,4 @@
+import 'filters.dart';
 import 'theme/movie_theme.dart';
 
 /// How a watch tells you a date opened.
@@ -21,6 +22,8 @@ class WatchConfig {
     required this.pageUrl,
     this.alertStyle = AlertStyle.alarm,
     this.themeId = kDefaultThemeId,
+    this.onlyDates = const [],
+    this.showsBetween,
   });
 
   /// Stable id: keys this watch's saved state, seen dates and alarms.
@@ -45,6 +48,14 @@ class WatchConfig {
   /// Which look this watch's screens use (see kMovieThemes).
   final String themeId;
 
+  /// Only alert for these dates (yyyyMMdd, sorted). Empty: any date.
+  final List<String> onlyDates;
+
+  /// Only alert when the theatre has a show in this window. Null: any time.
+  final TimeWindow? showsBetween;
+
+  bool wantsDate(String dateKey) => onlyDates.isEmpty || onlyDates.contains(dateKey);
+
   MovieTheme get theme => kMovieThemes[themeId]?.theme ?? kMovieThemes[kDefaultThemeId]!.theme;
 
   /// Used in notifications and the log, e.g. "Dune: Part Three (IMAX)".
@@ -66,6 +77,8 @@ class WatchConfig {
     String? theatreName,
     AlertStyle? alertStyle,
     String? themeId,
+    List<String>? onlyDates,
+    TimeWindow? Function()? showsBetween,
   }) =>
       WatchConfig(
         id: id,
@@ -76,6 +89,8 @@ class WatchConfig {
         pageUrl: pageUrl,
         alertStyle: alertStyle ?? this.alertStyle,
         themeId: themeId ?? this.themeId,
+        onlyDates: onlyDates ?? this.onlyDates,
+        showsBetween: showsBetween != null ? showsBetween() : this.showsBetween,
       );
 
   Map<String, dynamic> toJson() => {
@@ -87,6 +102,8 @@ class WatchConfig {
         'pageUrl': pageUrl,
         'alertStyle': alertStyle.name,
         'themeId': themeId,
+        'onlyDates': onlyDates,
+        'showsBetween': showsBetween?.toJson(),
       };
 
   factory WatchConfig.fromJson(Map<String, dynamic> j) => WatchConfig(
@@ -98,6 +115,8 @@ class WatchConfig {
         pageUrl: j['pageUrl'] as String,
         alertStyle: AlertStyle.values.asNameMap()[j['alertStyle']] ?? AlertStyle.alarm,
         themeId: j['themeId'] as String? ?? kDefaultThemeId,
+        onlyDates: [for (final d in j['onlyDates'] as List? ?? const []) d as String],
+        showsBetween: TimeWindow.fromJson(j['showsBetween']),
       );
 }
 

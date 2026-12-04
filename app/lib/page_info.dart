@@ -84,11 +84,14 @@ class PageInfo {
     return '';
   }
 
+  /// A line shaped like "Theatre Name: Area" (not a show time or runtime).
+  static bool looksLikeTheatre(String line) => _theatreLine.hasMatch(line) && !_timeOrRuntime.hasMatch(line);
+
   /// Lines shaped like "Theatre Name: Area", minus show times and runtimes.
   static List<String> _theatres(List<String> lines) {
     final found = <String>{};
     for (final line in lines) {
-      if (_theatreLine.hasMatch(line) && !_timeOrRuntime.hasMatch(line)) found.add(line);
+      if (looksLikeTheatre(line)) found.add(line);
       if (found.length == 20) break;
     }
     return found.toList();

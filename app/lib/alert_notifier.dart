@@ -13,6 +13,8 @@ class BookingAlarm {
     required this.movie,
     required this.theatre,
     required this.url,
+    this.times = const [],
+    this.rings = true,
     this.isTest = false,
   });
 
@@ -31,6 +33,13 @@ class BookingAlarm {
   /// The BookMyShow page for the opened date.
   final String url;
 
+  /// Show times found at the theatre (those in the watch's time window, if
+  /// it has one), e.g. ["7:30 PM", "9:45 PM"].
+  final List<String> times;
+
+  /// Alarm style (rings until stopped) rather than a notification.
+  final bool rings;
+
   /// From the "Test alarm" button, not a real opening.
   final bool isTest;
 
@@ -46,7 +55,7 @@ class BookingAlarm {
   }
 
   String get title => '${isTest ? '🧪 TEST: ' : '🎬 '}$dateLabel is open!';
-  String get body => '$movie at $theatre. Book now!';
+  String get body => times.isEmpty ? '$movie at $theatre. Book now!' : '$movie at $theatre: ${times.join(', ')}';
 
   String toPayload() => jsonEncode({
         'id': id,
@@ -55,6 +64,8 @@ class BookingAlarm {
         'movie': movie,
         'theatre': theatre,
         'url': url,
+        'times': times,
+        'rings': rings,
         'isTest': isTest,
       });
 
@@ -69,6 +80,8 @@ class BookingAlarm {
         movie: j['movie'] as String,
         theatre: j['theatre'] as String,
         url: j['url'] as String,
+        times: [for (final t in j['times'] as List? ?? const []) t as String],
+        rings: j['rings'] as bool? ?? true,
         isTest: j['isTest'] as bool? ?? false,
       );
     } catch (_) {
@@ -131,11 +144,34 @@ class AlertNotifier {
         ),
       );
 
-  /// A date opened: rings like an alarm ([ring]) or shows a loud normal
-  /// notification. Tapping either opens the booking screen.
-  Future<void> showBooking(BookingAlarm alarm, {required bool ring}) => ring
-      ? showAlarm(alarm)
-      : plugin.show(
+  /// A date opened: rings like an alarm ([BookingAlarm.rings]) or shows a
+  /// loud normal notification. [quiet] (quiet hours): a silent notification
+  /// instead. Tapping any of them opens the booking screen.
+  Future<void> showBooking(BookingAlarm alarm, {bool quiet = false}) {
+    if (quiet) return _showQuiet(alarm);
+    return alarm.rings ? showAlarm(alarm) : _showLoud(alarm);
+  }
+
+  Future<void> _showQuiet(BookingAlarm alarm) => plugin.show(
+        id: alarm.id,
+        title: alarm.title,
+        body: '${alarm.body}${alarm.rings ? ' · Alarm at the end of quiet hours.' : ''}',
+        payload: alarm.toPayload(),
+        notificationDetails: const NotificationDetails(
+          android: AndroidNotificationDetails(
+            'booking_quiet',
+            'Booking open (quiet hours)',
+            channelDescription: 'A watched date opened during quiet hours: no sound',
+            importance: Importance.low,
+            priority: Priority.low,
+            playSound: false,
+            enableVibration: false,
+            category: AndroidNotificationCategory.event,
+          ),
+        ),
+      );
+
+  Future<void> _showLoud(BookingAlarm alarm) => plugin.show(
           id: alarm.id,
           title: alarm.title,
           body: alarm.body,

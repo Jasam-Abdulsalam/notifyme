@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 notifyme alerts you when movie ticket booking opens. The current version is a personal test, not meant to be public. It watches BookMyShow pages and alerts when a new date opens at a chosen theatre. The user can have **several watches** (movie + theatre + format), each with its own alert style (alarm or notification) and look. Watches are added by **browsing BookMyShow inside the app** and tapping "Watch this page". The first watch was **Dune: Part Three (IMAX) at Broadway Cinemas, Coimbatore** (`kDuneAtBroadway`, now only used to migrate older installs).
 
-Work is delivered in phases on branch `multi-watch`, one commit per phase, with the user testing in between: 1) multiple watches, add by browsing, alarm vs notification; 2) quiet hours, date/time filters, WhatsApp share, showtimes and an exact show link in the alert; 3) smart checking. Telegram is skipped for now.
+Work is delivered in phases on branch `multi-watch`, one commit per phase, with the user testing in between: 1) multiple watches, add by browsing, alarm vs notification; 2) quiet hours, date/time filters, showtimes in the alert (done); 3) smart checking. Telegram and WhatsApp share were dropped by the user. A link to one exact show isn't possible without clicking through the site, so alerts link to the date's page.
 
 - `app/`: the Flutter app (Android only). This is where the work happens.
 - `web/`: an earlier Next.js prototype with sample catalog data. Kept for reference only and not used by the app. Its `AGENTS.md` warns that its Next.js version differs from what you may know, so read `web/node_modules/next/dist/docs/` before touching it.
@@ -48,8 +48,10 @@ The checking runs in an **Android foreground service** (`flutter_foreground_task
   1. Loads the buytickets page and reads the date strip.
   2. **First run:** records the currently open dates as "seen", with no alert.
   3. **Later runs:** for each newly open date, loads that date's page to confirm the theatre is listed, since the strip is city-wide. If confirmed, it alerts and marks the date seen; if not, it re-checks next time.
-  4. **Block page:** stops checking.
-  5. **3 failures in a row:** sends a warning notification.
+  4. **Filters** (`filters.dart`, per watch): `onlyDates` skips other dates (marked seen). `showsBetween` reads the theatre's show times from the date page (`Showtimes.atTheatre`, lines after the theatre's name up to the next theatre) and waits, leaving the date unseen, until a show is in the window. If no times can be read it alerts anyway. Chosen dates are left out of the first-run baseline, and changing the filters makes the chosen dates get looked at again (`Watcher.config` setter).
+  5. **Quiet hours** (one app-wide `QuietHours` setting): an opening shows a silent `booking_quiet` notification, and an alarm-style watch keeps the alarm in `pending_alarms:<id>`. `ringHeldAlarms` rings it on the first round after quiet hours end (so up to `checkEvery` late). Opening the alert in the app drops it. Test alerts ignore quiet hours.
+  6. **Block page:** stops checking.
+  7. **3 failures in a row:** sends a warning notification.
 - `bms_page_reader.dart`: loads a URL in a `HeadlessInAppWebView` (phone-sized, so BookMyShow serves the mobile layout) and runs injected JS.
   - **Date cells:** the smallest elements whose text matches `DAY DD MON`.
   - **Closed dates:** computed `cursor: not-allowed` (they're also grey). Class names are generated hashes, so don't rely on them.

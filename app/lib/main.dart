@@ -56,6 +56,7 @@ void _onNotificationTap(NotificationResponse response) {
 Future<void> _showAlarm(NotificationResponse? response) async {
   final alarm = BookingAlarm.fromPayload(response?.payload);
   if (alarm == null) return; // a normal notification: just open the app
+  await WatchStore.dropHeldAlarm(alarm.watchId, alarm.id);
   // In the watch's own look (the brand look if the watch was removed since).
   final theme = (await WatchStore.find(alarm.watchId))?.theme ?? kCinemaTheme;
   _navigator.currentState?.push(PageRouteBuilder<void>(
