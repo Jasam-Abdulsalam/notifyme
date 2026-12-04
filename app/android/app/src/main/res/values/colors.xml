@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Brand black; matches BrandColors.background in lib/widgets/logo.dart -->
+    <color name="brand_background">#0B0B0D</color>
+</resources>

@@ -80,6 +80,8 @@ class WatchService {
       serviceTypes: [ForegroundServiceTypes.specialUse],
       notificationTitle: 'notifyme is watching',
       notificationText: '${_config.label} at ${_config.theatreName}',
+      // White silhouette for the status bar (see <meta-data> in AndroidManifest.xml).
+      notificationIcon: const NotificationIcon(metaDataName: 'com.notifyme.service.NOTIFICATION_ICON'),
       callback: startWatchTask,
     );
     if (result is ServiceRequestSuccess) await WakeAlarm.start(_config.checkEvery);

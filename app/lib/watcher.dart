@@ -137,9 +137,11 @@ class Watcher {
 
   Future<void> _ringAlarm(DateCell date, {bool test = false}) => notifier.showAlarm(BookingAlarm(
         id: int.parse(date.dateKey.substring(4)), // e.g. 1221: one alarm per date
-        title: '${test ? '🧪 TEST: ' : '🎬 '}${date.shortLabel} is open!',
-        body: '${config.label} at ${config.theatreName}. Book now!',
+        dateLabel: date.shortLabel,
+        movie: config.label,
+        theatre: config.theatreName,
         url: config.urlFor(date.dateKey).toString(),
+        isTest: test,
       ));
 
   /// Open the page on the earliest seen date that hasn't passed, so the

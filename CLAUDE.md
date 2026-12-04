@@ -19,6 +19,7 @@ flutter run                      # build and install on a connected Android phon
 flutter analyze                  # lint (flutter_lints)
 flutter test                     # all tests
 flutter test --plain-name "rolls into next year"   # a single test by name
+flutter test tool/brand_assets_test.dart         # regenerate icon/splash PNGs from the logo
 flutter build apk --debug        # check that the Android build works
 ```
 
@@ -59,5 +60,13 @@ The checking runs in an **Android foreground service** (`flutter_foreground_task
   - Android fixes a channel's sound when the channel is created, so **change the channel id (`booking_alarm_v1`) to change the sound**.
   - The alarm's details travel as the notification payload (`BookingAlarm`). `main.dart` shows the alarm screen from launch details or from a tap.
   - Problems (checks failing, stopped) use ordinary notifications.
+
+### Look and branding
+
+- **Per-movie theme:** each `WatchConfig` has a `MovieTheme` (`lib/theme/movie_theme.dart`), a `ThemeExtension` read with `MovieTheme.of(context)`. The Dune watch uses `kDesertNightTheme`. Use the theme's colours in screens, never hard-coded colours, so a future movie can have its own look.
+- **Fonts:** Cinzel (titles) and Manrope (body) are bundled **variable fonts**. Set weight with the `AppType` helpers (`lib/theme/app_theme.dart`), which use `FontVariation`; `FontWeight` alone has no effect on them.
+- **Motion:** shared timings and widgets are in `lib/widgets/motion.dart` (`Reveal`, `Pressable`, `BreathingDot`). Keep animations small; the user asked for micro animations only.
+- **Brand vs movie look:** the brand (red on black, `BrandColors` in `lib/widgets/logo.dart`) is **movie-neutral** and is used for the app icon, splash and header. Movie-specific looks (desert for Dune) stay in `MovieTheme`, on the watch and alarm screens only. Don't put movie motifs into the brand.
+- **Logo:** a notification bell whose body is a cinema ticket (side notches and a tear line), drawn in code (`lib/widgets/logo.dart`). The app icon (including adaptive and monochrome), the splash images and the notification silhouette are **generated from it**. After changing the logo, run `flutter test tool/brand_assets_test.dart` to regenerate `android/app/src/main/res/**`. Don't edit those PNGs by hand.
 
 URLs have the form `.../buytickets/ET00526290/yyyyMMdd`. The watcher opens the earliest seen date that hasn't passed, so the URL stays valid as days pass.

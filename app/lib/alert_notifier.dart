@@ -6,16 +6,41 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 /// What the alarm is about. Carried in the notification so the alarm screen
 /// can show it when the alarm opens the app.
 class BookingAlarm {
-  const BookingAlarm({required this.id, required this.title, required this.body, required this.url});
+  const BookingAlarm({
+    required this.id,
+    required this.dateLabel,
+    required this.movie,
+    required this.theatre,
+    required this.url,
+    this.isTest = false,
+  });
 
   final int id;
-  final String title;
-  final String body;
+
+  /// e.g. "21 DEC"
+  final String dateLabel;
+
+  /// e.g. "Dune: Part Three (IMAX)"
+  final String movie;
+  final String theatre;
 
   /// The BookMyShow page for the opened date.
   final String url;
 
-  String toPayload() => jsonEncode({'id': id, 'title': title, 'body': body, 'url': url});
+  /// From the "Test alarm" button, not a real opening.
+  final bool isTest;
+
+  String get title => '${isTest ? '🧪 TEST: ' : '🎬 '}$dateLabel is open!';
+  String get body => '$movie at $theatre. Book now!';
+
+  String toPayload() => jsonEncode({
+        'id': id,
+        'dateLabel': dateLabel,
+        'movie': movie,
+        'theatre': theatre,
+        'url': url,
+        'isTest': isTest,
+      });
 
   static BookingAlarm? fromPayload(String? payload) {
     if (payload == null) return null;
@@ -23,9 +48,11 @@ class BookingAlarm {
       final j = jsonDecode(payload) as Map<String, dynamic>;
       return BookingAlarm(
         id: j['id'] as int,
-        title: j['title'] as String,
-        body: j['body'] as String,
+        dateLabel: j['dateLabel'] as String,
+        movie: j['movie'] as String,
+        theatre: j['theatre'] as String,
         url: j['url'] as String,
+        isTest: j['isTest'] as bool? ?? false,
       );
     } catch (_) {
       return null; // not an alarm notification
@@ -49,7 +76,7 @@ class AlertNotifier {
   /// a notification, or when an alarm opens the app over the lock screen.
   Future<void> init({void Function(NotificationResponse)? onTap}) => plugin.initialize(
         settings: const InitializationSettings(
-          android: AndroidInitializationSettings('@mipmap/ic_launcher'),
+          android: AndroidInitializationSettings('@drawable/ic_notification'),
         ),
         onDidReceiveNotificationResponse: onTap,
         onDidReceiveBackgroundNotificationResponse: onBackgroundNotificationAction,

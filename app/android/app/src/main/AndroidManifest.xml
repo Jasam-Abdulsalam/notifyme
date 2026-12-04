@@ -42,6 +42,10 @@
         <receiver
             android:exported="false"
             android:name="com.dexterous.flutterlocalnotifications.ActionBroadcastReceiver"/>
+        <!-- Status-bar icon for the silent "watching" notification. -->
+        <meta-data
+            android:name="com.notifyme.service.NOTIFICATION_ICON"
+            android:resource="@drawable/ic_notification" />
         <!-- Do not rename: the flutter_foreground_task package looks for this name. -->
         <service
             android:name="com.pravera.flutter_foreground_task.service.ForegroundService"
