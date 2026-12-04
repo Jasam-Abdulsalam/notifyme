@@ -1,0 +1,1142 @@
+{
+ "generatedAt": "2026-11-27",
+ "sample": true,
+ "movies": [
+  {
+   "id": "239777",
+   "name": "Tokyo Taxi",
+   "releaseDate": "2026-11-29",
+   "status": "upcoming",
+   "genres": [
+    "Drama",
+    "Social"
+   ],
+   "languages": [
+    "Japanese"
+   ],
+   "formats": [],
+   "durationMin": 104,
+   "certificate": "UA16+"
+  },
+  {
+   "id": "237240",
+   "name": "Mayan: Chapter 1",
+   "releaseDate": "2026-12-03",
+   "status": "upcoming",
+   "genres": [
+    "Mystery",
+    "Thriller"
+   ],
+   "languages": [
+    "Malayalam"
+   ],
+   "formats": [],
+   "durationMin": null,
+   "certificate": null
+  },
+  {
+   "id": "239565",
+   "name": "The Debut",
+   "releaseDate": "2026-12-03",
+   "status": "upcoming",
+   "genres": [
+    "Comedy",
+    "Drama"
+   ],
+   "languages": [
+    "English"
+   ],
+   "formats": [],
+   "durationMin": null,
+   "certificate": null
+  },
+  {
+   "id": "235418",
+   "name": "3 Monkeys",
+   "releaseDate": "2026-12-04",
+   "status": "upcoming",
+   "genres": [
+    "Mystery",
+    "Drama",
+    "Thriller"
+   ],
+   "languages": [
+    "Hindi"
+   ],
+   "formats": [],
+   "durationMin": null,
+   "certificate": null
+  },
+  {
+   "id": "212930",
+   "name": "Legacy",
+   "releaseDate": "2026-12-04",
+   "status": "upcoming",
+   "genres": [
+    "Political",
+    "Thriller"
+   ],
+   "languages": [
+    "Telugu"
+   ],
+   "formats": [],
+   "durationMin": null,
+   "certificate": null
+  },
+  {
+   "id": "233347",
+   "name": "Padayaatra",
+   "releaseDate": "2026-12-04",
+   "status": "upcoming",
+   "genres": [
+    "Political",
+    "Thriller",
+    "Drama"
+   ],
+   "languages": [
+    "Malayalam"
+   ],
+   "formats": [],
+   "durationMin": null,
+   "certificate": null
+  },
+  {
+   "id": "222488",
+   "name": "Baba",
+   "releaseDate": "2026-12-04",
+   "status": "upcoming",
+   "genres": [
+    "Action",
+    "Drama"
+   ],
+   "languages": [
+    "Bengali"
+   ],
+   "formats": [],
+   "durationMin": 115,
+   "certificate": "UA13+"
+  },
+  {
+   "id": "232792",
+   "name": "Cousin Isha",
+   "releaseDate": "2026-12-04",
+   "status": "upcoming",
+   "genres": [
+    "Romance",
+    "Drama"
+   ],
+   "languages": [
+    "Hindi"
+   ],
+   "formats": [],
+   "durationMin": 125,
+   "certificate": null
+  },
+  {
+   "id": "239033",
+   "name": "Marriage Party",
+   "releaseDate": "2026-12-04",
+   "status": "upcoming",
+   "genres": [
+    "Comedy",
+    "Drama"
+   ],
+   "languages": [
+    "Kannada"
+   ],
+   "formats": [],
+   "durationMin": null,
+   "certificate": null
+  },
+  {
+   "id": "239041",
+   "name": "Josephine",
+   "releaseDate": "2026-12-04",
+   "status": "upcoming",
+   "genres": [
+    "Psychological",
+    "Drama"
+   ],
+   "languages": [
+    "English"
+   ],
+   "formats": [],
+   "durationMin": null,
+   "certificate": null
+  },
+  {
+   "id": "224797",
+   "name": "Eetha",
+   "releaseDate": "2026-12-04",
+   "status": "upcoming",
+   "genres": [
+    "Biography",
+    "Drama",
+    "Musical"
+   ],
+   "languages": [
+    "Hindi"
+   ],
+   "formats": [],
+   "durationMin": null,
+   "certificate": null
+  },
+  {
+   "id": "235146",
+   "name": "Makkal Kaavalan",
+   "releaseDate": "2026-12-04",
+   "status": "upcoming",
+   "genres": [
+    "Action",
+    "Drama",
+    "Thriller"
+   ],
+   "languages": [
+    "Tamil"
+   ],
+   "formats": [],
+   "durationMin": null,
+   "certificate": null
+  },
+  {
+   "id": "240234",
+   "name": "Merri Boys",
+   "releaseDate": "2026-12-04",
+   "status": "upcoming",
+   "genres": [
+    "Romance",
+    "Comedy",
+    "Drama"
+   ],
+   "languages": [
+    "Malayalam"
+   ],
+   "formats": [],
+   "durationMin": null,
+   "certificate": null
+  },
+  {
+   "id": "236270",
+   "name": "Hello Prema",
+   "releaseDate": "2026-12-04",
+   "status": "upcoming",
+   "genres": [
+    "Romance",
+    "Comedy"
+   ],
+   "languages": [
+    "Telugu"
+   ],
+   "formats": [],
+   "durationMin": null,
+   "certificate": null
+  },
+  {
+   "id": "240382",
+   "name": "Mushroom",
+   "releaseDate": "2026-12-04",
+   "status": "upcoming",
+   "genres": [
+    "Psychological",
+    "Suspense",
+    "Thriller"
+   ],
+   "languages": [
+    "Bengali"
+   ],
+   "formats": [],
+   "durationMin": 84,
+   "certificate": "A"
+  },
+  {
+   "id": "168832",
+   "name": "Train",
+   "releaseDate": "2026-12-04",
+   "status": "upcoming",
+   "genres": [
+    "Action",
+    "Thriller"
+   ],
+   "languages": [
+    "Tamil"
+   ],
+   "formats": [],
+   "durationMin": null,
+   "certificate": null
+  },
+  {
+   "id": "237620",
+   "name": "Pink Vulture",
+   "releaseDate": "2026-12-04",
+   "status": "upcoming",
+   "genres": [
+    "Suspense",
+    "Thriller",
+    "Crime"
+   ],
+   "languages": [
+    "Hindi"
+   ],
+   "formats": [],
+   "durationMin": null,
+   "certificate": null
+  },
+  {
+   "id": "227344",
+   "name": "Above the Below",
+   "releaseDate": "2026-12-04",
+   "status": "upcoming",
+   "genres": [
+    "Action",
+    "Drama"
+   ],
+   "languages": [
+    "English"
+   ],
+   "formats": [],
+   "durationMin": null,
+   "certificate": null
+  },
+  {
+   "id": "203156",
+   "name": "Violent Night 2",
+   "releaseDate": "2026-12-04",
+   "status": "upcoming",
+   "genres": [
+    "Action",
+    "Comedy"
+   ],
+   "languages": [
+    "English"
+   ],
+   "formats": [],
+   "durationMin": null,
+   "certificate": null
+  },
+  {
+   "id": "237619",
+   "name": "Devi Mahatme",
+   "releaseDate": "2026-12-04",
+   "status": "upcoming",
+   "genres": [
+    "Social",
+    "Drama"
+   ],
+   "languages": [
+    "Kannada"
+   ],
+   "formats": [],
+   "durationMin": null,
+   "certificate": null
+  },
+  {
+   "id": "236634",
+   "name": "Mr. Jack",
+   "releaseDate": "2026-12-04",
+   "status": "upcoming",
+   "genres": [
+    "Comedy",
+    "Drama"
+   ],
+   "languages": [
+    "Kannada"
+   ],
+   "formats": [],
+   "durationMin": null,
+   "certificate": null
+  },
+  {
+   "id": "229981",
+   "name": "Alias Rukmini",
+   "releaseDate": "2026-12-04",
+   "status": "upcoming",
+   "genres": [
+    "Drama",
+    "Romance",
+    "Comedy"
+   ],
+   "languages": [
+    "Telugu"
+   ],
+   "formats": [],
+   "durationMin": null,
+   "certificate": null
+  },
+  {
+   "id": "232105",
+   "name": "Bokshi",
+   "releaseDate": "2026-12-04",
+   "status": "upcoming",
+   "genres": [
+    "Horror",
+    "Psychological",
+    "Thriller"
+   ],
+   "languages": [
+    "English",
+    "Hindi",
+    "Nepali"
+   ],
+   "formats": [],
+   "durationMin": 143,
+   "certificate": "A"
+  },
+  {
+   "id": "201390",
+   "name": "Maatrubhumi: May War Rest in Peace",
+   "releaseDate": "2026-12-04",
+   "status": "upcoming",
+   "genres": [
+    "War",
+    "Drama",
+    "Action"
+   ],
+   "languages": [
+    "Hindi"
+   ],
+   "formats": [],
+   "durationMin": null,
+   "certificate": null
+  },
+  {
+   "id": "210428",
+   "name": "Vrushakarma",
+   "releaseDate": "2026-12-04",
+   "status": "upcoming",
+   "genres": [
+    "Fantasy",
+    "Thriller"
+   ],
+   "languages": [
+    "Hindi",
+    "Kannada",
+    "Malayalam",
+    "Tamil",
+    "Telugu"
+   ],
+   "formats": [],
+   "durationMin": null,
+   "certificate": null
+  },
+  {
+   "id": "236260",
+   "name": "Hello Kadhal",
+   "releaseDate": "2026-12-04",
+   "status": "upcoming",
+   "genres": [
+    "Comedy",
+    "Drama",
+    "Romance"
+   ],
+   "languages": [
+    "Tamil",
+    "Telugu"
+   ],
+   "formats": [],
+   "durationMin": null,
+   "certificate": null
+  },
+  {
+   "id": "239321",
+   "name": "606",
+   "releaseDate": "2026-12-11",
+   "status": "upcoming",
+   "genres": [
+    "Supernatural",
+    "Mystery"
+   ],
+   "languages": [
+    "Tamil"
+   ],
+   "formats": [],
+   "durationMin": null,
+   "certificate": null
+  },
+  {
+   "id": "239410",
+   "name": "Dear D",
+   "releaseDate": "2026-12-11",
+   "status": "upcoming",
+   "genres": [
+    "Drama",
+    "Family"
+   ],
+   "languages": [
+    "Bengali"
+   ],
+   "formats": [],
+   "durationMin": 114,
+   "certificate": "UA16+"
+  },
+  {
+   "id": "235397",
+   "name": "Main Na Raha Mera",
+   "releaseDate": "2026-12-11",
+   "status": "upcoming",
+   "genres": [
+    "Romance",
+    "Drama"
+   ],
+   "languages": [
+    "Hindi"
+   ],
+   "formats": [],
+   "durationMin": null,
+   "certificate": null
+  },
+  {
+   "id": "238566",
+   "name": "Mr. & Mrs. Grey",
+   "releaseDate": "2026-12-11",
+   "status": "upcoming",
+   "genres": [
+    "Psychological",
+    "Thriller"
+   ],
+   "languages": [
+    "Hindi"
+   ],
+   "formats": [],
+   "durationMin": null,
+   "certificate": null
+  },
+  {
+   "id": "228431",
+   "name": "Saintali",
+   "releaseDate": "2026-12-11",
+   "status": "upcoming",
+   "genres": [
+    "Social",
+    "Drama"
+   ],
+   "languages": [
+    "Punjabi"
+   ],
+   "formats": [],
+   "durationMin": 105,
+   "certificate": "UA13+"
+  },
+  {
+   "id": "240486",
+   "name": "Messsi: Love from India",
+   "releaseDate": "2026-12-11",
+   "status": "upcoming",
+   "genres": [
+    "Sport",
+    "Drama"
+   ],
+   "languages": [
+    "Telugu"
+   ],
+   "formats": [],
+   "durationMin": 125,
+   "certificate": "U"
+  },
+  {
+   "id": "237618",
+   "name": "Rayavalasa",
+   "releaseDate": "2026-12-11",
+   "status": "upcoming",
+   "genres": [
+    "Action",
+    "Drama"
+   ],
+   "languages": [
+    "Telugu"
+   ],
+   "formats": [],
+   "durationMin": null,
+   "certificate": null
+  },
+  {
+   "id": "239686",
+   "name": "Pyaade",
+   "releaseDate": "2026-12-11",
+   "status": "upcoming",
+   "genres": [
+    "Suspense",
+    "Thriller"
+   ],
+   "languages": [
+    "Hindi"
+   ],
+   "formats": [],
+   "durationMin": null,
+   "certificate": null
+  },
+  {
+   "id": "231709",
+   "name": "Amba",
+   "releaseDate": "2026-12-11",
+   "status": "upcoming",
+   "genres": [
+    "Drama",
+    "Adventure"
+   ],
+   "languages": [
+    "Gujarati"
+   ],
+   "formats": [],
+   "durationMin": null,
+   "certificate": null
+  },
+  {
+   "id": "237936",
+   "name": "Devi Vigyanam",
+   "releaseDate": "2026-12-11",
+   "status": "upcoming",
+   "genres": [
+    "Devotional",
+    "Drama"
+   ],
+   "languages": [
+    "Hindi"
+   ],
+   "formats": [],
+   "durationMin": null,
+   "certificate": null
+  },
+  {
+   "id": "229748",
+   "name": "Mr. Bhaarath",
+   "releaseDate": "2026-12-11",
+   "status": "upcoming",
+   "genres": [
+    "Romance",
+    "Comedy"
+   ],
+   "languages": [
+    "Tamil",
+    "Telugu"
+   ],
+   "formats": [],
+   "durationMin": 133,
+   "certificate": "U"
+  },
+  {
+   "id": "237615",
+   "name": "Pabbar",
+   "releaseDate": "2026-12-11",
+   "status": "upcoming",
+   "genres": [
+    "Crime",
+    "Mystery"
+   ],
+   "languages": [
+    "Kannada"
+   ],
+   "formats": [],
+   "durationMin": null,
+   "certificate": null
+  },
+  {
+   "id": "239693",
+   "name": "Mwkhang The Mask",
+   "releaseDate": "2026-12-11",
+   "status": "upcoming",
+   "genres": [
+    "Crime",
+    "Suspense"
+   ],
+   "languages": [
+    "Kokborok"
+   ],
+   "formats": [],
+   "durationMin": 109,
+   "certificate": "UA"
+  },
+  {
+   "id": "236495",
+   "name": "Ganesh: Dust to Stardust",
+   "releaseDate": "2026-12-11",
+   "status": "upcoming",
+   "genres": [
+    "Biography",
+    "Drama"
+   ],
+   "languages": [
+    "Hindi"
+   ],
+   "formats": [],
+   "durationMin": null,
+   "certificate": null
+  },
+  {
+   "id": "239237",
+   "name": "Idupu Kayitham",
+   "releaseDate": "2026-12-11",
+   "status": "upcoming",
+   "genres": [
+    "Family",
+    "Drama"
+   ],
+   "languages": [
+    "Telugu"
+   ],
+   "formats": [],
+   "durationMin": null,
+   "certificate": null
+  },
+  {
+   "id": "176735",
+   "name": "Avengers: Doomsday",
+   "releaseDate": "2026-12-17",
+   "status": "upcoming",
+   "genres": [
+    "Action",
+    "Adventure",
+    "Superhero"
+   ],
+   "languages": [
+    "English",
+    "Tamil"
+   ],
+   "formats": [
+    "MS INFINITY VISION 3D"
+   ],
+   "durationMin": 150,
+   "certificate": "UA16+"
+  },
+  {
+   "id": "207332",
+   "name": "Dune: Part Three",
+   "releaseDate": "2026-12-18",
+   "status": "upcoming",
+   "genres": [
+    "Action",
+    "Adventure",
+    "Sci-Fi"
+   ],
+   "languages": [
+    "English"
+   ],
+   "formats": [
+    "2D"
+   ],
+   "durationMin": 150,
+   "certificate": "UA16+"
+  },
+  {
+   "id": "240405",
+   "name": "Thiruvilaiyadal (1965)",
+   "releaseDate": "1965-07-13",
+   "status": "now",
+   "genres": [
+    "Drama",
+    "Mythological"
+   ],
+   "languages": [
+    "Tamil"
+   ],
+   "formats": [
+    "2D"
+   ],
+   "durationMin": 154,
+   "certificate": "U"
+  },
+  {
+   "id": "176276",
+   "name": "Ramayana",
+   "releaseDate": "2026-11-05",
+   "status": "now",
+   "genres": [
+    "Epic",
+    "Mythological"
+   ],
+   "languages": [
+    "Tamil"
+   ],
+   "formats": [
+    "2D",
+    "3D"
+   ],
+   "durationMin": 195,
+   "certificate": "U"
+  },
+  {
+   "id": "233181",
+   "name": "Scene",
+   "releaseDate": "2026-11-06",
+   "status": "now",
+   "genres": [
+    "Action",
+    "Comedy",
+    "Thriller"
+   ],
+   "languages": [
+    "Tamil"
+   ],
+   "formats": [
+    "2D"
+   ],
+   "durationMin": 149,
+   "certificate": "UA16+"
+  },
+  {
+   "id": "237453",
+   "name": "John Doe",
+   "releaseDate": "2026-11-13",
+   "status": "now",
+   "genres": [
+    "Crime",
+    "Psychological",
+    "Thriller"
+   ],
+   "languages": [
+    "Tamil"
+   ],
+   "formats": [
+    "2D"
+   ],
+   "durationMin": 149,
+   "certificate": "UA16+"
+  },
+  {
+   "id": "225928",
+   "name": "O.M: Operation Mole",
+   "releaseDate": "2026-11-20",
+   "status": "now",
+   "genres": [
+    "Action",
+    "Drama",
+    "Thriller"
+   ],
+   "languages": [
+    "Tamil"
+   ],
+   "formats": [
+    "2D"
+   ],
+   "durationMin": 179,
+   "certificate": "UA16+"
+  },
+  {
+   "id": "239967",
+   "name": "AOT",
+   "releaseDate": "2026-11-20",
+   "status": "now",
+   "genres": [
+    "Drama",
+    "Romance"
+   ],
+   "languages": [
+    "Tamil"
+   ],
+   "formats": [
+    "2D"
+   ],
+   "durationMin": 159,
+   "certificate": "UA13+"
+  },
+  {
+   "id": "221047",
+   "name": "Sathyavan Savithiri",
+   "releaseDate": "2026-11-20",
+   "status": "now",
+   "genres": [
+    "Courtroom Dramas"
+   ],
+   "languages": [
+    "Tamil"
+   ],
+   "formats": [
+    "2D"
+   ],
+   "durationMin": 137,
+   "certificate": "UA16+"
+  },
+  {
+   "id": "234558",
+   "name": "Appakutty",
+   "releaseDate": "2026-11-20",
+   "status": "now",
+   "genres": [
+    "Action",
+    "Drama",
+    "Family"
+   ],
+   "languages": [
+    "Tamil"
+   ],
+   "formats": [
+    "2D"
+   ],
+   "durationMin": 134,
+   "certificate": "UA16+"
+  },
+  {
+   "id": "238848",
+   "name": "Hail Mary",
+   "releaseDate": "2026-11-26",
+   "status": "now",
+   "genres": [
+    "Action",
+    "Drama"
+   ],
+   "languages": [
+    "Malayalam"
+   ],
+   "formats": [
+    "2D"
+   ],
+   "durationMin": 152,
+   "certificate": "UA16+"
+  },
+  {
+   "id": "223177",
+   "name": "Yeh Prem Mol Liya",
+   "releaseDate": "2026-11-27",
+   "status": "now",
+   "genres": [
+    "Drama",
+    "Family",
+    "Romance"
+   ],
+   "languages": [
+    "Hindi"
+   ],
+   "formats": [
+    "2D"
+   ],
+   "durationMin": 173,
+   "certificate": "UA13+"
+  },
+  {
+   "id": "201788",
+   "name": "Gunmaaster G9",
+   "releaseDate": "2026-11-27",
+   "status": "now",
+   "genres": [
+    "Action",
+    "Romance",
+    "Thriller"
+   ],
+   "languages": [
+    "Hindi"
+   ],
+   "formats": [
+    "2D"
+   ],
+   "durationMin": 142,
+   "certificate": "A"
+  },
+  {
+   "id": "239208",
+   "name": "You Can See Everything",
+   "releaseDate": "2026-11-27",
+   "status": "now",
+   "genres": [
+    "Psychological",
+    "Thriller"
+   ],
+   "languages": [
+    "English"
+   ],
+   "formats": [
+    "2D"
+   ],
+   "durationMin": 175,
+   "certificate": "A"
+  },
+  {
+   "id": "231860",
+   "name": "Cosmic Samson",
+   "releaseDate": "2026-11-27",
+   "status": "now",
+   "genres": [
+    "Adventure",
+    "Fantasy",
+    "Superhero"
+   ],
+   "languages": [
+    "Malayalam"
+   ],
+   "formats": [
+    "2D"
+   ],
+   "durationMin": 122,
+   "certificate": "UA16+"
+  },
+  {
+   "id": "236277",
+   "name": "Signal at 11:30",
+   "releaseDate": "2026-11-27",
+   "status": "now",
+   "genres": [
+    "Mystery",
+    "Thriller"
+   ],
+   "languages": [
+    "Tamil"
+   ],
+   "formats": [
+    "2D"
+   ],
+   "durationMin": 116,
+   "certificate": "UA16+"
+  },
+  {
+   "id": "209243",
+   "name": "Focker In-Law",
+   "releaseDate": "2026-11-27",
+   "status": "now",
+   "genres": [
+    "Comedy",
+    "Drama"
+   ],
+   "languages": [
+    "English"
+   ],
+   "formats": [
+    "2D"
+   ],
+   "durationMin": 106,
+   "certificate": "A"
+  },
+  {
+   "id": "240229",
+   "name": "Jedusi",
+   "releaseDate": "2026-11-27",
+   "status": "now",
+   "genres": [
+    "Social",
+    "Thriller"
+   ],
+   "languages": [
+    "Tamil"
+   ],
+   "formats": [
+    "2D"
+   ],
+   "durationMin": 114,
+   "certificate": "UA16+"
+  },
+  {
+   "id": "227404",
+   "name": "Delivery Boy",
+   "releaseDate": "2026-11-27",
+   "status": "now",
+   "genres": [
+    "Action",
+    "Drama"
+   ],
+   "languages": [
+    "Tamil"
+   ],
+   "formats": [
+    "2D"
+   ],
+   "durationMin": 124,
+   "certificate": "UA16+"
+  },
+  {
+   "id": "210332",
+   "name": "Niram",
+   "releaseDate": "2026-11-27",
+   "status": "now",
+   "genres": [
+    "Crime",
+    "Thriller"
+   ],
+   "languages": [
+    "Tamil"
+   ],
+   "formats": [
+    "2D"
+   ],
+   "durationMin": 126,
+   "certificate": "UA13+"
+  },
+  {
+   "id": "240476",
+   "name": "Mouna Mozhigal",
+   "releaseDate": "2026-11-27",
+   "status": "now",
+   "genres": [
+    "Drama",
+    "Romance"
+   ],
+   "languages": [
+    "Tamil"
+   ],
+   "formats": [
+    "2D"
+   ],
+   "durationMin": 119,
+   "certificate": "UA"
+  },
+  {
+   "id": "213955",
+   "name": "Hexed",
+   "releaseDate": "2026-11-27",
+   "status": "now",
+   "genres": [
+    "Animation",
+    "Fantasy"
+   ],
+   "languages": [
+    "English"
+   ],
+   "formats": [
+    "3D"
+   ],
+   "durationMin": 103,
+   "certificate": "UA13+"
+  },
+  {
+   "id": "239787",
+   "name": "Minnum Oar Iravu",
+   "releaseDate": "2026-11-27",
+   "status": "now",
+   "genres": [
+    "Survival",
+    "Thriller"
+   ],
+   "languages": [
+    "Tamil"
+   ],
+   "formats": [
+    "2D"
+   ],
+   "durationMin": 109,
+   "certificate": "UA16+"
+  }
+ ],
+ "cities": [
+  {
+   "slug": "coimbatore",
+   "name": "Coimbatore",
+   "state": "Tamil Nadu"
+  },
+  {
+   "slug": "kochi",
+   "name": "Kochi",
+   "state": "Kerala"
+  }
+ ],
+ "cinemas": {
+  "coimbatore": [
+   {
+    "id": "1025106",
+    "name": "PVR Brookefields Mall",
+    "area": "Krishnaswamy Road"
+   },
+   {
+    "id": "1025103",
+    "name": "INOX Prozone Mall",
+    "area": "Sathy Road"
+   },
+   {
+    "id": "10279",
+    "name": "Miraj Cinemas SRK Mall",
+    "area": "Coimbatore"
+   },
+   {
+    "id": "1037345",
+    "name": "Arnothaya Cinemax",
+    "area": "Palladam"
+   }
+  ],
+  "kochi": []
+ }
+}
